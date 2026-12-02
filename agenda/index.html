@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>Agenda</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <form id="loginForm">
+    <h1>Agenda</h1>
+    <label>E-mail <input type="email" id="email" required autocomplete="username"></label>
+    <label>Senha <input type="password" id="password" required autocomplete="current-password"></label>
+    <button class="btn primary" type="submit">Entrar</button>
+    <p class="error" id="loginError"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="top">
+      <h1>Agenda</h1>
+      <span class="sync" id="sync"></span>
+      <button class="btn small" id="logout">Sair</button>
+    </div>
+    <nav>
+      <button data-tab="agenda" class="active">Agenda</button>
+      <button data-tab="tarefas">Tarefas</button>
+      <button data-tab="calendario">Calendário</button>
+      <button data-tab="concluidas">Concluídas</button>
+    </nav>
+  </header>
+  <main>
+    <section id="agenda" class="active">
+      <p class="today-line" id="todayLine"></p>
+      <div id="agendaList"></div>
+    </section>
+
+    <section id="tarefas">
+      <div class="toolbar">
+        <button class="btn primary" id="add">+ Nova tarefa</button>
+        <button class="btn" id="seed" hidden>Importar tarefas da planilha</button>
+        <span class="muted">Marque a caixa para concluir: a tarefa vai para "Concluídas".</span>
+      </div>
+      <div class="card"><table>
+        <thead><tr><th></th><th>Projeto</th><th>Tarefa</th><th>Status</th><th>Prazo</th><th>Repetir</th><th>Dia</th><th>Prioridade</th><th>Observações</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </section>
+
+    <section id="calendario">
+      <div class="cal-head">
+        <button class="btn" id="prev">‹</button>
+        <h2 id="month"></h2>
+        <button class="btn" id="next">›</button>
+        <button class="btn" id="todayBtn">Hoje</button>
+      </div>
+      <div class="grid-wrap"><div class="grid" id="grid"></div></div>
+      <p class="hint">Aparecem as tarefas "Agendada" e "A fazer" no dia do prazo, e toda semana a partir do prazo se Repetir = Semanal.</p>
+    </section>
+
+    <section id="concluidas">
+      <div class="card"><table>
+        <thead><tr><th>Projeto</th><th>Tarefa</th><th>Status</th><th>Prazo</th><th>Repetir</th><th>Dia</th><th>Prioridade</th><th>Observações</th><th>Concluída em</th><th></th></tr></thead>
+        <tbody id="dbody"></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
