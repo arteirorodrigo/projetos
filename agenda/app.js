@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_DOMAIN } from "./config.js";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -200,8 +200,10 @@ document.addEventListener("click", async e => {
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   $("loginError").textContent = "";
-  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-  if (error) $("loginError").textContent = "E-mail ou senha incorretos.";
+  const user = $("email").value.trim().toLowerCase();
+  const email = user.includes("@") ? user : `${user}@${LOGIN_DOMAIN}`;
+  const { error } = await sb.auth.signInWithPassword({ email, password: $("password").value });
+  if (error) $("loginError").textContent = "Usuário ou senha incorretos.";
 });
 
 // Ao voltar para a aba/app, busca o que mudou em outros aparelhos

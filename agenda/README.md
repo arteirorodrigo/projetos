@@ -16,7 +16,7 @@ Lista de tarefas com Agenda, Calendário e Concluídas. Os dados ficam no Supaba
 ### 1. Supabase
 1. Crie uma conta e um projeto em https://supabase.com (plano grátis).
 2. **SQL Editor → New query**: cole o conteúdo de `supabase.sql` e clique em **Run**.
-3. **Authentication → Users → Add user → Create new user**: cadastre seu e-mail e uma senha. Marque "Auto Confirm User".
+3. **Authentication → Users → Add user → Create new user**: em e-mail, coloque `arteiro@agenda.local` (o usuário + o final definido em `config.js`) e a sua senha. Marque "Auto Confirm User". Na tela de login, você digita só `arteiro` e a senha.
 4. **Authentication → Sign In / Providers**: desligue **"Allow new users to sign up"**, para ninguém mais criar conta.
 5. **Project Settings → API**: copie a **Project URL** e a chave **anon public** e cole em `config.js`.
 
@@ -26,7 +26,7 @@ Lista de tarefas com Agenda, Calendário e Concluídas. Os dados ficam no Supaba
 3. Em 1 ou 2 minutos, a agenda fica disponível em `https://arteirorodrigo.github.io/projetos/agenda/`.
 
 ### 3. Primeiro uso
-1. Abra o link e entre com o e-mail e a senha do passo 1.3.
+1. Abra o link e entre com o usuário e a senha do passo 1.3.
 2. Na aba **Tarefas**, clique em **"Importar tarefas da planilha"** para trazer as tarefas atuais. O botão só aparece com a lista vazia.
 3. No celular, use "Adicionar à tela inicial" para abrir a agenda como um app.
 
