@@ -14,6 +14,9 @@ create table if not exists public.tarefas (
   created_at    timestamptz not null default now()
 );
 
+-- Só quem está logado acessa a tabela (projetos novos do Supabase não dão essa permissão sozinhos)
+grant select, insert, update, delete on public.tarefas to authenticated;
+
 -- Cada pessoa só enxerga e altera as próprias tarefas
 alter table public.tarefas enable row level security;
 
