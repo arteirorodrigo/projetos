@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; color-scheme: dark; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--texto); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--red); color: #fff; }
