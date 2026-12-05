@@ -25,6 +25,8 @@ const estado = {
 };
 const ativas = () => estado.tarefas.filter((t) => !t.concluida_em);
 const concluidas = () => estado.tarefas.filter((t) => t.concluida_em).sort((a, b) => b.concluida_em.localeCompare(a.concluida_em));
+const repete = (t) => t.repetir === "Semanal" || t.repetir === "Mensal";
+const REP_TITULO = { Semanal: "Repete toda semana", Mensal: "Repete todo mês" };
 const achar = (id) => estado.tarefas.find((t) => t.id === id);
 const tipoAtual = () => (estado.notasOk ? estado.tipoRapido : "tarefa");
 
@@ -95,7 +97,7 @@ function item(t, extra = "") {
   const alta = t.prioridade === "Alta";
   return `<div class="item${alta ? " alta" : ""}" data-editar="${t.id}">
     <button class="chk" data-concluir="${t.id}" title="Concluir" aria-label="Concluir"></button>
-    <span class="t"><div>${esc(t.tarefa)}</div><small>${pj(t.projeto)}${t.status && t.status !== "A fazer" ? `<span class="pill">${esc(t.status)}</span>` : ""}${t.repetir === "Semanal" ? '<span class="rep">↻ semanal</span>' : ""}</small></span>
+    <span class="t"><div>${esc(t.tarefa)}</div><small>${pj(t.projeto)}${t.status && t.status !== "A fazer" ? `<span class="pill">${esc(t.status)}</span>` : ""}${repete(t) ? `<span class="rep">↻ ${t.repetir.toLowerCase()}</span>` : ""}</small></span>
     ${extra}${alta ? '<span class="flag">Alta</span>' : ""}
   </div>`;
 }
@@ -164,7 +166,7 @@ function opcoes(lista, atual, vazio) {
 
 function metaCel(t) {
   const h = hoje();
-  return `<div class="cel-meta">${pj(t.projeto)}${t.prazo ? `<span class="${atrasada(t, h) ? "atrasado" : ""}">${DIAS[parse(t.prazo).getDay()]} ${fmt(t.prazo)}</span>` : ""}${t.repetir === "Semanal" ? '<span class="rep">↻</span>' : ""}${t.prioridade === "Alta" ? '<span class="flag">Alta</span>' : ""}</div>`;
+  return `<div class="cel-meta">${pj(t.projeto)}${t.prazo ? `<span class="${atrasada(t, h) ? "atrasado" : ""}">${DIAS[parse(t.prazo).getDay()]} ${fmt(t.prazo)}</span>` : ""}${repete(t) ? `<span class="rep" title="${REP_TITULO[t.repetir]}">↻</span>` : ""}${t.prioridade === "Alta" ? '<span class="flag">Alta</span>' : ""}</div>`;
 }
 
 function renderTarefas() {
@@ -178,7 +180,7 @@ function renderTarefas() {
       <td class="t"><input type="text" data-id="${t.id}" data-f="tarefa" value="${esc(t.tarefa)}" placeholder="Nova tarefa">${metaCel(t)}</td>
       <td><span class="sel-pj" style="--pc:${t.projeto ? cor(t.projeto) : "transparent"};--pc-b:${t.projeto ? "transparent" : "#555"}"><select data-id="${t.id}" data-f="projeto">${opcoes(Object.keys(PROJETOS), t.projeto, "—")}</select></span></td>
       <td><select class="status" data-id="${t.id}" data-f="status">${opcoes(STATUS, t.status)}</select></td>
-      <td><span class="prazo${atrasada(t, h) ? " atrasado" : ""}"><input type="date" data-id="${t.id}" data-f="prazo" value="${esc(t.prazo)}">${t.repetir === "Semanal" ? '<span class="rep" title="Repete toda semana">↻</span>' : ""}</span></td>
+      <td><span class="prazo${atrasada(t, h) ? " atrasado" : ""}"><input type="date" data-id="${t.id}" data-f="prazo" value="${esc(t.prazo)}">${repete(t) ? `<span class="rep" title="${REP_TITULO[t.repetir]}">↻</span>` : ""}</span></td>
       <td><select class="${t.prioridade === "Alta" ? "alta" : ""}" data-id="${t.id}" data-f="prioridade">${opcoes(PRIORIDADES, t.prioridade)}</select></td>
       <td><button class="mais-btn" data-editar="${t.id}" title="Mais opções" aria-label="Mais opções">⋯</button></td>
     </tr>`).join("") || `<tr class="linha-vazia"><td colspan="7">${estado.filtroTarefas.busca || estado.filtroTarefas.projeto ? "Nenhuma tarefa encontrada." : "Nenhuma tarefa."}</td></tr>`;

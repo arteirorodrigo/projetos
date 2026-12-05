@@ -3,7 +3,7 @@
 export const PROJETOS = { RioHosting: "#4C8DFF", MFL: "#2FBF71", Pessoal: "#8A8A8A" };
 export const STATUS = ["A fazer", "Agendada", "Fazendo", "Feito"];
 export const PRIORIDADES = ["Alta", "Média", "Baixa"];
-export const REPETIR = ["Não", "Semanal"];
+export const REPETIR = ["Não", "Semanal", "Mensal"];
 export const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const DIAS_LONGOS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
@@ -27,12 +27,21 @@ export function doDia(tarefas, d) {
     if (!ativa(t) || !t.prazo) return false;
     const p = parse(t.prazo);
     if (iso(p) === alvo) return true;
-    return t.repetir === "Semanal" && meiaNoite(d) >= p && d.getDay() === p.getDay();
+    if (meiaNoite(d) < p) return false;
+    if (t.repetir === "Semanal") return d.getDay() === p.getDay();
+    if (t.repetir === "Mensal") {
+      // mesmo dia do mês; se o mês não tem esse dia (ex.: 31), cai no último dia
+      const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      return d.getDate() === Math.min(p.getDate(), ultimo);
+    }
+    return false;
   });
 }
 
+const repete = (t) => t.repetir === "Semanal" || t.repetir === "Mensal";
+
 export const atrasada = (t, hoje) =>
-  !!(ativa(t) && t.prazo && t.repetir !== "Semanal" && parse(t.prazo) < meiaNoite(hoje));
+  !!(ativa(t) && t.prazo && !repete(t) && parse(t.prazo) < meiaNoite(hoje));
 
 export const semana = (ref) => {
   const ini = somaDias(ref, -ref.getDay());

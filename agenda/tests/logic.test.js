@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { doDia, atrasada, semana, mes, grupos, filtrar, esc, iso, fmt, PROJETOS } from "../logic.js";
+import { doDia, atrasada, semana, mes, grupos, filtrar, esc, iso, fmt, PROJETOS, REPETIR } from "../logic.js";
 
 const HOJE = new Date(2026, 11, 5); // sáb 05/12/2026
 const t = (o) => ({ id: Math.random().toString(36).slice(2), projeto: "MFL", tarefa: "x", status: "A fazer", prazo: null, repetir: "Não", prioridade: "Média", obs: "", concluida_em: null, ...o });
@@ -14,6 +14,36 @@ test("doDia: semanal aparece no mesmo dia da semana a partir do prazo", () => {
   assert.equal(doDia([rep], new Date(2026, 11, 7)).length, 1);
   assert.equal(doDia([rep], new Date(2026, 10, 1)).length, 0);
   assert.equal(doDia([rep], new Date(2026, 11, 8)).length, 0);
+});
+
+test("REPETIR inclui Mensal", () => {
+  assert.ok(REPETIR.includes("Mensal"));
+});
+
+test("doDia: mensal aparece todo mês no mesmo dia, a partir do prazo", () => {
+  const m = t({ prazo: "2026-11-10", repetir: "Mensal" });
+  assert.equal(doDia([m], new Date(2026, 11, 10)).length, 1);
+  assert.equal(doDia([m], new Date(2027, 0, 10)).length, 1);
+  assert.equal(doDia([m], new Date(2026, 11, 11)).length, 0);
+  assert.equal(doDia([m], new Date(2026, 9, 10)).length, 0, "antes do prazo não aparece");
+});
+
+test("doDia: mensal no dia 31 cai no último dia dos meses mais curtos", () => {
+  const m = t({ prazo: "2026-12-31", repetir: "Mensal" });
+  assert.equal(doDia([m], new Date(2027, 1, 28)).length, 1, "fevereiro: dia 28");
+  assert.equal(doDia([m], new Date(2027, 3, 30)).length, 1, "abril: dia 30");
+  assert.equal(doDia([m], new Date(2027, 2, 30)).length, 0, "março tem 31: dia 30 não");
+  assert.equal(doDia([m], new Date(2027, 2, 31)).length, 1);
+});
+
+test("atrasada: mensal não fica atrasada", () => {
+  assert.equal(atrasada(t({ prazo: "2026-11-25", repetir: "Mensal" }), HOJE), false);
+});
+
+test("grupos: próximos dias mostram a data do mês seguinte para mensal", () => {
+  const m = t({ tarefa: "Pagar", prazo: "2026-11-15", repetir: "Mensal" });
+  const g = grupos([m], HOJE, null).find((x) => x.tipo === "next");
+  assert.equal(g.quando[m.id], "2026-12-15");
 });
 
 test("doDia: concluída, Feito, sem título nunca aparecem", () => {

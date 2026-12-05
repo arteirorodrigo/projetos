@@ -95,6 +95,16 @@ try {
   $('[data-acao="ed-salvar"]').click();
   await espera(150);
   ok(!$("#editor").open && d.querySelector("#tbody .rep"), "salvar no editor grava Repetir semanal");
+  d.querySelector("#tbody .mais-btn").click();
+  $('#edRepetir [data-v="Mensal"]').click();
+  const hj = new Date();
+  $("#edPrazo").value = `${hj.getFullYear()}-${String(hj.getMonth() + 1).padStart(2, "0")}-${String(hj.getDate()).padStart(2, "0")}`;
+  $('[data-acao="ed-salvar"]').click();
+  await espera(150);
+  ok(d.querySelector("#tbody .rep")?.title === "Repete todo mês", "Repetir mensal aparece na tabela");
+  d.querySelector('#abas [data-tab="inicio"]').click();
+  ok([...d.querySelectorAll("#lista .rep")].some((x) => x.textContent === "↻ mensal"), "Início mostra ↻ mensal");
+  d.querySelector('#abas [data-tab="tarefas"]').click();
 
   // filtros e busca
   d.querySelector('[data-filtro-t="Pessoal"]').click();
