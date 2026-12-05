@@ -289,6 +289,17 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "buscaNotas") { estado.filtroNotas.busca = e.target.value; renderNotas(); }
 });
 
+/* tema claro / escuro (escuro é o padrão da marca) */
+function aplicarTema(tema) {
+  const claro = tema === "claro";
+  if (claro) document.documentElement.dataset.tema = "claro";
+  else delete document.documentElement.dataset.tema;
+  document.querySelectorAll("img[data-logo]").forEach((img) => { img.src = `img/${img.dataset.logo}-${claro ? "preto" : "branco"}.svg`; });
+  document.querySelector('meta[name="theme-color"]').content = claro ? "#F5F5F4" : "#0A0A0A";
+  $("temaBtn").textContent = claro ? "Tema escuro" : "Tema claro";
+}
+aplicarTema(localStorage.getItem("agenda.tema"));
+
 /* menu ☰ */
 const abrirMenu = (sim) => { $("menu").hidden = !sim; $("menuBtn").setAttribute("aria-expanded", sim); };
 document.addEventListener("click", (e) => {
@@ -408,6 +419,11 @@ document.addEventListener("click", async (e) => {
   if (el.id === "seed") {
     el.disabled = true; // evita importar duas vezes com clique duplo
     try { await salvar(db.inserir("tarefas", SEED)); await carregar(); } finally { el.disabled = false; }
+  } else if (el.id === "temaBtn") {
+    const novo = document.documentElement.dataset.tema === "claro" ? "escuro" : "claro";
+    localStorage.setItem("agenda.tema", novo);
+    aplicarTema(novo);
+    abrirMenu(false);
   } else if (el.id === "logout") {
     abrirMenu(false);
     await db.sair();

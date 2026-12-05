@@ -46,6 +46,7 @@ A aba Anotações precisa de uma tabela nova. Uma vez só:
 - **Bolinha ○** conclui a tarefa; ela vai para **Concluídas** (no menu ☰, onde dá para desfazer).
 - **Tarefas**: campo "Nova tarefa" no topo (com data e projeto; Enter ou Adicionar) e tabela para editar tudo na própria linha. O **⋯** abre todos os campos (Repetir, Observações, Excluir). No celular, toque na tarefa.
 - **Anotações**: na aba, adicione pelo campo "Nova anotação" (Enter salva, Shift+Enter pula linha), edite o texto, escolha o projeto, transforme em tarefa ou exclua.
+- **Tema claro ou escuro**: no menu ☰. A agenda lembra a escolha em cada aparelho.
 - Tudo é salvo na hora. Quando você volta para a aba, ela busca o que mudou nos outros aparelhos.
 - Endereço com `#tarefas`, `#anotacoes` ou `#concluidas` abre direto naquela aba.
 

@@ -15,12 +15,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>
+  // aplica o tema salvo antes de desenhar a página (evita piscar)
+  if (localStorage.getItem("agenda.tema") === "claro") document.documentElement.dataset.tema = "claro";
+</script>
 </head>
 <body>
 
 <div id="login" class="login" hidden>
   <form id="loginForm">
-    <img src="img/r-arteiro-branco.svg" alt="r.arteiro" class="login-logo">
+    <img src="img/r-arteiro-branco.svg" alt="r.arteiro" class="login-logo" data-logo="r-arteiro">
     <label>Usuário <input type="text" id="usuario" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
     <label>Senha <input type="password" id="senha" required autocomplete="current-password"></label>
     <button class="btn primary" type="submit">Entrar</button>
@@ -30,8 +34,8 @@
 
 <div id="app" hidden>
   <header class="topo">
-    <img src="img/r-arteiro-branco.svg" alt="r.arteiro" class="logo logo-grande">
-    <img src="img/r-a-branco.svg" alt="r.a" class="logo logo-pequeno">
+    <img src="img/r-arteiro-branco.svg" alt="r.arteiro" class="logo logo-grande" data-logo="r-arteiro">
+    <img src="img/r-a-branco.svg" alt="r.a" class="logo logo-pequeno" data-logo="r-a">
     <nav class="abas" id="abas">
       <button data-tab="inicio" class="active"><i class="ic ic-inicio"></i>Início</button>
       <button data-tab="tarefas"><i class="ic ic-tarefas"></i>Tarefas</button>
@@ -43,6 +47,7 @@
         <button class="arw menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i></i><i></i><i></i></button>
         <div class="menu" id="menu" role="menu" hidden>
           <button data-tab="concluidas" role="menuitem">Concluídas</button>
+          <button id="temaBtn" role="menuitem">Tema claro</button>
           <hr>
           <button id="logout" role="menuitem">Sair</button>
         </div>
