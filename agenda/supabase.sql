@@ -26,3 +26,32 @@ create policy "editar as próprias"  on public.tarefas for update using ((select
 create policy "apagar as próprias"  on public.tarefas for delete using ((select auth.uid()) = user_id);
 
 create index if not exists tarefas_user_idx on public.tarefas (user_id);
+
+-- =====================================================================
+-- Anotações (adicionado em dez/2026). Pode rodar de novo sem problema.
+-- =====================================================================
+
+create table if not exists public.anotacoes (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users on delete cascade,
+  texto       text not null default '',
+  projeto     text,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+grant select, insert, update, delete on public.anotacoes to authenticated;
+
+alter table public.anotacoes enable row level security;
+
+drop policy if exists "ler as próprias anotações"    on public.anotacoes;
+drop policy if exists "criar as próprias anotações"  on public.anotacoes;
+drop policy if exists "editar as próprias anotações" on public.anotacoes;
+drop policy if exists "apagar as próprias anotações" on public.anotacoes;
+
+create policy "ler as próprias anotações"    on public.anotacoes for select using ((select auth.uid()) = user_id);
+create policy "criar as próprias anotações"  on public.anotacoes for insert with check ((select auth.uid()) = user_id);
+create policy "editar as próprias anotações" on public.anotacoes for update using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "apagar as próprias anotações" on public.anotacoes for delete using ((select auth.uid()) = user_id);
+
+create index if not exists anotacoes_user_idx on public.anotacoes (user_id);

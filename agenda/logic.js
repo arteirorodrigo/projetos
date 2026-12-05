@@ -59,11 +59,12 @@ export function grupos(tarefas, hoje, diaSel) {
   }
   // Próximos dias: até 14 dias à frente, depois da semana atual; semanais já vistos não repetem
   const vistos = new Set(out.flatMap((g) => g.tarefas.map((t) => t.id)));
-  const prox = [];
+  const prox = [], quando = {};
   for (let k = 7 - hoje.getDay(); k <= 14; k++) {
-    for (const t of doDia(tarefas, somaDias(hoje, k))) if (!vistos.has(t.id)) { vistos.add(t.id); prox.push(t); }
+    const d = somaDias(hoje, k);
+    for (const t of doDia(tarefas, d)) if (!vistos.has(t.id)) { vistos.add(t.id); prox.push(t); quando[t.id] = iso(d); }
   }
-  if (prox.length) out.push({ chave: "next", titulo: "Próximos dias", tarefas: prox, tipo: "next" });
+  if (prox.length) out.push({ chave: "next", titulo: "Próximos dias", tarefas: prox, tipo: "next", quando });
   const none = tarefas.filter((t) => ativa(t) && !t.prazo);
   if (none.length) out.push({ chave: "none", titulo: "Sem prazo", tarefas: none, tipo: "none" });
   return out;

@@ -71,6 +71,12 @@ test("grupos: dia restante da semana com tarefa ganha grupo próprio", () => {
   assert.equal(dia.titulo, "Quinta · 03/12");
 });
 
+test("grupos: próximos dias informam a data em que a tarefa acontece (semanal)", () => {
+  const rep = t({ tarefa: "REPORTAR", prazo: "2026-11-02", repetir: "Semanal" });
+  const g = grupos([rep], HOJE, null).find((x) => x.tipo === "next");
+  assert.equal(g.quando[rep.id], "2026-12-07");
+});
+
 test("grupos com dia selecionado: um grupo só", () => {
   const g = grupos([t({ tarefa: "Manual", prazo: "2026-12-09" })], HOJE, new Date(2026, 11, 9));
   assert.equal(g.length, 1);

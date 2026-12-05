@@ -1,14 +1,18 @@
 # Agenda
 
-Lista de tarefas com Agenda, Calendário e Concluídas. Os dados ficam no Supabase, sincronizados entre todos os aparelhos. A página fica hospedada no GitHub Pages.
+Agenda pessoal com a identidade r.arteiro: tarefas, calendário e anotações. Os dados ficam no Supabase, sincronizados entre todos os aparelhos. A página fica hospedada no GitHub Pages.
 
 ## Arquivos
 
 | Arquivo | O que é |
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | A página |
+| `logic.js` | Datas, semanas, grupos e filtros (sem tela) |
+| `db.js`, `db-demo.js` | Acesso ao Supabase / dados de exemplo do modo demonstração |
+| `img/` | Logo r.arteiro |
+| `tests/` | Testes automáticos |
 | `config.js` | Onde vão a URL e a chave do Supabase |
-| `supabase.sql` | Cria a tabela e as regras de segurança |
+| `supabase.sql` | Cria as tabelas e as regras de segurança |
 | `manifest.json`, `icons/` | Nome e ícone quando a agenda é adicionada à tela inicial do celular |
 
 ## Configuração (uma vez)
@@ -30,11 +34,25 @@ Lista de tarefas com Agenda, Calendário e Concluídas. Os dados ficam no Supaba
 2. Na aba **Tarefas**, clique em **"Importar tarefas da planilha"** para trazer as tarefas atuais. O botão só aparece com a lista vazia.
 3. No celular, use "Adicionar à tela inicial" para abrir a agenda como um app.
 
+## Anotações (passo único, dez/2026)
+A aba Anotações precisa de uma tabela nova. Uma vez só:
+1. Abra `supabase.sql` e copie **somente** o trecho que começa em "Anotações (adicionado em dez/2026)" até o fim.
+2. No Supabase: **SQL Editor → New query**, cole e clique em **Run**.
+3. Recarregue a agenda. Enquanto isso não for feito, a aba mostra um aviso e o resto funciona normal.
+
 ## Como funciona
-- **Tarefas**: você adiciona e edita aqui. Marcar a caixa envia a tarefa para **Concluídas**.
-- **Calendário**: mostra as tarefas "Agendada" e "A fazer" no dia do prazo. Com Repetir = Semanal, mostra toda semana.
-- **Agenda**: tarefas atrasadas, hoje, amanhã e os próximos 7 dias.
+- **Início**: a semana (com as tarefas de cada dia), o mês pequeno ao lado e a lista: atrasadas, hoje, resto da semana, próximos dias e sem prazo. Clique num dia para ver só ele; clique de novo para voltar.
+- **Criação rápida**: no Início, escreva o título e aperte Enter. Vai para o dia selecionado (ou hoje), com o projeto das bolinhas. Tecla **N** leva direto para o campo; no celular, use o botão vermelho **+**.
+- **Bolinha ○** conclui a tarefa; ela vai para **Concluídas** (onde dá para desfazer).
+- **Tarefas**: tabela para editar tudo na própria linha. O **⋯** abre todos os campos (Repetir, Observações, Excluir). No celular, toque na tarefa.
+- **Anotações**: escreva em "Anotação rápida" no Início e clique em Adicionar (ou Ctrl+Enter). Na aba, edite o texto, escolha o projeto, transforme em tarefa ou exclua.
 - Tudo é salvo na hora. Quando você volta para a aba, ela busca o que mudou nos outros aparelhos.
+- Endereço com `#tarefas`, `#anotacoes` ou `#concluidas` abre direto naquela aba.
+
+## Para conferir mudanças (desenvolvimento)
+- `index.html?demo` abre com dados de exemplo, sem login e sem tocar no Supabase (`?demo&semanotas` simula a tabela de anotações ainda não criada).
+- Testes da lógica: `node --test agenda/tests/` (na pasta Projetos).
+- Testes de clique: sirva a pasta `agenda` num servidor local e abra `/tests/ui.html`; deve terminar em "TUDO OK".
 
 ## Segurança
 A chave `anon` pode ficar pública no repositório. Quem protege os dados são as regras do `supabase.sql`: cada usuário só lê e altera as próprias tarefas. Com o cadastro desligado (passo 1.4), só você entra.

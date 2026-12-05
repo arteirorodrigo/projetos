@@ -2,79 +2,156 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2563eb">
-<title>Agenda</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<title>Agenda · r.arteiro</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Agenda">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div id="login" class="login" hidden>
   <form id="loginForm">
-    <h1>Agenda</h1>
-    <label>Usuário <input type="text" id="email" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
-    <label>Senha <input type="password" id="password" required autocomplete="current-password"></label>
+    <img src="img/r-arteiro-branco.svg" alt="r.arteiro" class="login-logo">
+    <label>Usuário <input type="text" id="usuario" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+    <label>Senha <input type="password" id="senha" required autocomplete="current-password"></label>
     <button class="btn primary" type="submit">Entrar</button>
     <p class="error" id="loginError"></p>
   </form>
 </div>
 
 <div id="app" hidden>
-  <header>
-    <div class="top">
-      <h1>Agenda</h1>
-      <span class="sync" id="sync"></span>
-      <button class="btn small" id="logout">Sair</button>
-    </div>
-    <nav>
-      <button data-tab="agenda" class="active">Agenda</button>
-      <button data-tab="tarefas">Tarefas</button>
-      <button data-tab="calendario">Calendário</button>
-      <button data-tab="concluidas">Concluídas</button>
+  <header class="topo">
+    <img src="img/r-arteiro-branco.svg" alt="r.arteiro" class="logo logo-grande">
+    <img src="img/r-a-branco.svg" alt="r.a" class="logo logo-pequeno">
+    <nav class="abas" id="abas">
+      <button data-tab="inicio" class="active"><i class="ic ic-inicio"></i>Início</button>
+      <button data-tab="tarefas"><i class="ic ic-tarefas"></i>Tarefas</button>
+      <button data-tab="anotacoes"><i class="ic ic-anotacoes"></i>Anotações</button>
+      <button data-tab="concluidas"><i class="ic ic-concluidas"></i>Concluídas</button>
     </nav>
+    <span class="sync" id="sync"></span>
+    <button class="btn primary so-pc" data-acao="nova">+ Nova tarefa</button>
+    <button class="btn ghost small" id="logout">Sair</button>
   </header>
+
   <main>
-    <section id="agenda" class="active">
-      <p class="today-line" id="todayLine"></p>
-      <div id="agendaList"></div>
+    <!-- ============ INÍCIO ============ -->
+    <section id="inicio" class="active">
+      <div class="home">
+        <aside class="lado">
+          <div class="mini" id="mini">
+            <div class="mini-topo">
+              <h3 id="miniMes"></h3>
+              <button class="arw" data-acao="mes-ant" aria-label="Mês anterior">‹</button>
+              <button class="arw" data-acao="mes-prox" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="mini-grade" id="miniGrade"></div>
+            <div class="legenda" id="legenda"></div>
+          </div>
+
+          <form class="nota-rapida" id="notaRapida">
+            <h4>Anotação rápida</h4>
+            <textarea id="notaTexto" rows="3" placeholder="Escreva aqui…"></textarea>
+            <div class="nota-rapida-pe">
+              <span class="pontos" id="notaProj"></span>
+              <button class="btn small" type="submit">Adicionar</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="principal">
+          <div class="semana-topo">
+            <div>
+              <h1 class="titulo" id="semanaTitulo"></h1>
+              <p class="sub" id="semanaSub"></p>
+            </div>
+            <button class="pilula so-cel" data-acao="abrir-mes" id="abrirMes"></button>
+            <button class="arw" data-acao="sem-ant" aria-label="Semana anterior">‹</button>
+            <button class="arw" data-acao="sem-prox" aria-label="Próxima semana">›</button>
+          </div>
+          <div class="faixa" id="faixa"></div>
+
+          <form class="rapida" id="rapida">
+            <span class="mais">+</span>
+            <input type="text" id="rapidaTexto" autocomplete="off" enterkeyhint="done">
+            <span class="pontos" id="rapidaProj"></span>
+            <kbd class="so-pc">N</kbd>
+          </form>
+
+          <div id="lista"></div>
+        </div>
+      </div>
     </section>
 
+    <!-- ============ TAREFAS ============ -->
     <section id="tarefas">
-      <div class="toolbar">
-        <button class="btn primary" id="add">+ Nova tarefa</button>
+      <div class="barra">
+        <h1 class="titulo">Tarefas<span>.</span></h1>
+        <div class="filtros" id="filtrosTarefas"></div>
+        <input type="search" class="busca" id="buscaTarefas" placeholder="Buscar…">
         <button class="btn" id="seed" hidden>Importar tarefas da planilha</button>
-        <span class="muted">Marque a caixa para concluir: a tarefa vai para "Concluídas".</span>
       </div>
-      <div class="card"><table>
-        <thead><tr><th></th><th>Projeto</th><th>Tarefa</th><th>Status</th><th>Prazo</th><th>Repetir</th><th>Dia</th><th>Prioridade</th><th>Observações</th><th></th></tr></thead>
+      <table class="tabela" id="tabelaTarefas">
+        <thead><tr><th></th><th>Tarefa</th><th>Projeto</th><th>Status</th><th>Prazo</th><th>Prioridade</th><th></th></tr></thead>
         <tbody id="tbody"></tbody>
-      </table></div>
+      </table>
     </section>
 
-    <section id="calendario">
-      <div class="cal-head">
-        <button class="btn" id="prev">‹</button>
-        <h2 id="month"></h2>
-        <button class="btn" id="next">›</button>
-        <button class="btn" id="todayBtn">Hoje</button>
+    <!-- ============ ANOTAÇÕES ============ -->
+    <section id="anotacoes">
+      <div class="barra">
+        <h1 class="titulo">Anotações<span>.</span></h1>
+        <div class="filtros" id="filtrosNotas"></div>
+        <input type="search" class="busca" id="buscaNotas" placeholder="Buscar…">
       </div>
-      <div class="grid-wrap"><div class="grid" id="grid"></div></div>
-      <p class="hint">Aparecem as tarefas "Agendada" e "A fazer" no dia do prazo, e toda semana a partir do prazo se Repetir = Semanal.</p>
+      <p class="aviso" id="avisoNotas" hidden>A tabela de anotações ainda não foi criada no Supabase. Veja o passo "Anotações" no README da agenda.</p>
+      <div class="notas" id="notas"></div>
     </section>
 
+    <!-- ============ CONCLUÍDAS ============ -->
     <section id="concluidas">
-      <div class="card"><table>
-        <thead><tr><th>Projeto</th><th>Tarefa</th><th>Status</th><th>Prazo</th><th>Repetir</th><th>Dia</th><th>Prioridade</th><th>Observações</th><th>Concluída em</th><th></th></tr></thead>
+      <div class="barra">
+        <h1 class="titulo">Concluídas<span>.</span></h1>
+      </div>
+      <table class="tabela leitura">
+        <thead><tr><th>Tarefa</th><th>Projeto</th><th>Prazo</th><th>Prioridade</th><th>Concluída em</th><th></th></tr></thead>
         <tbody id="dbody"></tbody>
-      </table></div>
+      </table>
     </section>
   </main>
+
+  <button class="fab so-cel" data-acao="fab" aria-label="Nova tarefa">+</button>
 </div>
+
+<dialog id="editor" class="editor">
+  <form method="dialog" id="editorForm">
+    <div class="editor-topo">
+      <h2>Editar tarefa</h2>
+      <button class="arw" value="fechar" aria-label="Fechar">×</button>
+    </div>
+    <label class="campo">Tarefa <textarea id="edTarefa" rows="2"></textarea></label>
+    <div class="campo">Projeto <span class="seg" id="edProjeto"></span></div>
+    <div class="campo">Status <span class="seg" id="edStatus"></span></div>
+    <label class="campo">Prazo <input type="date" id="edPrazo"></label>
+    <div class="campo">Repetir <span class="seg" id="edRepetir"></span></div>
+    <div class="campo">Prioridade <span class="seg" id="edPrioridade"></span></div>
+    <label class="campo">Observações <textarea id="edObs" rows="3"></textarea></label>
+    <div class="editor-pe">
+      <button type="button" class="btn ghost perigo" data-acao="ed-excluir">Excluir</button>
+      <button type="button" class="btn" data-acao="ed-concluir">✓ Concluir</button>
+      <button type="button" class="btn primary" data-acao="ed-salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
 
 <script type="module" src="app.js"></script>
 </body>

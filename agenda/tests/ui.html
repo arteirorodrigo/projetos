@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- Teste de cliques no modo demo. Abra /tests/ui.html num servidor local; o resultado aparece na página. -->
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Teste da agenda</title></head>
+<body style="font:14px monospace;background:#111;color:#eee">
+<pre id="out">rodando…</pre>
+<iframe id="f" style="width:1200px;height:800px"></iframe>
+<iframe id="g" style="width:1200px;height:400px"></iframe>
+<script type="module">
+const out = [];
+const ok = (cond, nome) => out.push(`${cond ? "PASS" : "FAIL"} ${nome}`);
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const abrir = (el, url) => new Promise((r) => { el.onload = () => setTimeout(r, 800); el.src = url; });
+
+const f = document.getElementById("f");
+await abrir(f, "../index.html?demo");
+const w = f.contentWindow, d = w.document, $ = (s) => d.querySelector(s);
+
+try {
+  // criação rápida
+  const n0 = d.querySelectorAll("#lista .grupo.today .item").length;
+  $("#rapidaTexto").value = "Teste <rápido> & cia";
+  $("#rapida").requestSubmit();
+  await espera(200);
+  const hojeItens = [...d.querySelectorAll("#lista .grupo.today .item .t div")].map((x) => x.textContent);
+  ok(hojeItens.length === n0 + 1 && hojeItens.includes("Teste <rápido> & cia"), "criação rápida entra em Hoje, texto escapado");
+  ok($("#rapidaTexto").value === "", "campo limpa depois de criar");
+  $("#rapidaTexto").value = "   ";
+  $("#rapida").requestSubmit();
+  await espera(100);
+  ok(d.querySelectorAll("#lista .grupo.today .item").length === n0 + 1, "texto vazio não cria");
+
+  // tecla N
+  $("#rapidaTexto").blur();
+  d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "n", bubbles: true }));
+  ok(d.activeElement === $("#rapidaTexto"), "tecla N foca a criação rápida");
+  $("#rapidaTexto").blur();
+
+  // selecionar dia (terça da semana seguinte via ›)
+  $('[data-acao="sem-prox"]').click();
+  await espera(50);
+  const terca = d.querySelectorAll("#faixa .dia")[2];
+  terca.click();
+  await espera(50);
+  ok(d.querySelectorAll("#lista .grupo").length === 1 && $("#faixa .dia.sel"), "clicar no dia mostra só aquele dia");
+  ok($("#rapidaTexto").placeholder.includes("terça"), "placeholder fala do dia selecionado");
+  $("#rapidaTexto").value = "No dia escolhido";
+  $("#rapida").requestSubmit();
+  await espera(150);
+  ok([...d.querySelectorAll("#lista .item .t div")].some((x) => x.textContent === "No dia escolhido"), "tarefa rápida vai para o dia selecionado");
+  d.querySelectorAll("#faixa .dia")[2].click();
+  await espera(50);
+  ok(d.querySelectorAll("#lista .grupo").length > 1 && !$("#faixa .dia.sel"), "clicar de novo desmarca o dia");
+
+  // semana cruzando o ano
+  for (let k = 0; k < 6; k++) $('[data-acao="sem-prox"]').click();
+  await espera(50);
+  ok(d.querySelectorAll("#faixa .dia").length === 7, "faixa sempre com 7 dias");
+
+  // concluir pela lista do início
+  $('[data-acao="limpar-dia"]')?.click();
+  $("#lista .chk").click();
+  await espera(150);
+  ok(d.querySelectorAll("#dbody tr:not(.linha-vazia)").length >= 2, "bolinha conclui e vai para Concluídas");
+
+  // editor
+  w.location.hash = "";
+  d.querySelector('[data-tab="tarefas"]').click();
+  d.querySelector("#tbody .mais-btn").click();
+  ok($("#editor").open, "⋯ abre o editor");
+  $('#edRepetir [data-v="Semanal"]').click();
+  $("#edObs").value = "obs nova";
+  $('[data-acao="ed-salvar"]').click();
+  await espera(150);
+  ok(!$("#editor").open && d.querySelector("#tbody .rep"), "salvar no editor grava Repetir semanal");
+
+  // filtros e busca
+  d.querySelector('[data-filtro-t="Pessoal"]').click();
+  ok([...d.querySelectorAll("#tbody .cel-meta .pj")].every((x) => x.textContent === "Pessoal"), "filtro por projeto");
+  d.querySelector('[data-filtro-t=""]').click();
+  $("#buscaTarefas").value = "brinquelandia";
+  $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
+  ok(d.querySelectorAll("#tbody tr").length === 1, "busca sem acento acha Brinquelândia");
+
+  // anotações
+  $("#notaTexto").value = "Primeira linha\nsegunda linha";
+  $("#notaRapida").requestSubmit();
+  await espera(150);
+  ok(d.querySelectorAll("#notas .nota").length === 3 && $("#notas .nota textarea").value.startsWith("Primeira"), "anotação rápida vai para a aba, no topo");
+  const antes = w.document.querySelectorAll("#tbody tr").length;
+  $("#notas [data-virar]").click();
+  await espera(150);
+  $("#buscaTarefas").value = "";
+  $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
+  ok([...d.querySelectorAll('#tbody input[data-f="tarefa"]')].some((x) => x.value === "Primeira linha"), "virar tarefa cria tarefa com a primeira linha");
+  ok(d.querySelectorAll("#notas .nota").length === 3, "anotação continua depois de virar tarefa");
+} catch (e) { ok(false, "erro: " + e.message); }
+
+// tabela de anotações inexistente
+const g = document.getElementById("g");
+await abrir(g, "../index.html?demo&semanotas#anotacoes");
+const gd = g.contentWindow.document;
+ok(!gd.getElementById("avisoNotas").hidden, "sem tabela: aviso aparece");
+ok(gd.getElementById("notaRapida").hidden, "sem tabela: anotação rápida some do Início");
+ok(gd.querySelectorAll("#lista .item").length > 0, "sem tabela: tarefas continuam");
+
+const falhas = out.filter((l) => l.startsWith("FAIL")).length;
+out.push(falhas ? `${falhas} FALHA(S)` : "TUDO OK");
+document.getElementById("out").textContent = out.join("\n");
+document.title = falhas ? "FALHOU" : "OK";
+</script>
+</body></html>

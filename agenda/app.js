@@ -1,15 +1,7 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_DOMAIN } from "./config.js";
+import { PROJETOS, STATUS, PRIORIDADES, REPETIR, DIAS, parse, iso, fmt, esc, nomeDia, doDia, atrasada, semana, mes, grupos, filtrar } from "./logic.js";
 
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const OPTS = {
-  projeto:    { RioHosting: ["#fed7aa", "#7c2d12"], MFL: ["#bfdbfe", "#1e3a8a"], Pessoal: ["#f5d0fe", "#701a75"] },
-  status:     { "A fazer": ["#e5e7eb", "#374151"], "Agendada": ["#ddd6fe", "#4c1d95"], "Fazendo": ["#bfdbfe", "#1e3a8a"], "Feito": ["#bbf7d0", "#14532d"] },
-  repetir:    { "Não": ["#f3f4f6", "#4b5563"], "Semanal": ["#99f6e4", "#134e4a"] },
-  prioridade: { "Alta": ["#fecaca", "#7f1d1d"], "Média": ["#fef08a", "#713f12"], "Baixa": ["#e5e7eb", "#374151"] },
-};
-const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+// ?demo usa dados de exemplo em memória (para conferir telas sem login)
+const db = await import(new URLSearchParams(location.search).has("demo") ? "./db-demo.js" : "./db.js");
 
 // Tarefas da planilha original, para o botão "Importar"
 const SEED = [
@@ -19,206 +11,426 @@ const SEED = [
   { projeto: "MFL", tarefa: "Criar - Reuniao Suri", status: "Fazendo", prazo: "2026-11-25", repetir: "Não", prioridade: "Alta" },
 ];
 
-let rows = [];
-const $ = id => document.getElementById(id);
-const ativas = () => rows.filter(r => !r.concluida_em);
-const concluidas = () => rows.filter(r => r.concluida_em).sort((a, b) => b.concluida_em.localeCompare(a.concluida_em));
+const $ = (id) => document.getElementById(id);
+const hoje = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const celular = () => matchMedia("(max-width: 760px)").matches;
 
-const parse = s => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const fmt = s => s ? parse(s).toLocaleDateString("pt-BR") : "";
-const dia = s => s ? DIAS[parse(s).getDay()] : "";
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const estado = {
+  tarefas: [], anotacoes: [], notasOk: true,
+  diaSel: null, refSemana: hoje(), refMes: new Date(hoje().getFullYear(), hoje().getMonth(), 1),
+  filtroTarefas: { projeto: "", busca: "" }, filtroNotas: { projeto: "", busca: "" },
+  projRapida: localStorage.getItem("agenda.ultimoProjeto") || "MFL",
+  projNota: null, editando: null,
+};
+const ativas = () => estado.tarefas.filter((t) => !t.concluida_em);
+const concluidas = () => estado.tarefas.filter((t) => t.concluida_em).sort((a, b) => b.concluida_em.localeCompare(a.concluida_em));
+const achar = (id) => estado.tarefas.find((t) => t.id === id);
 
-/* ---------- banco ---------- */
+/* ---------------- dados ---------------- */
 
-function setSync(text) { $("sync").textContent = text; }
+const setSync = (txt) => { $("sync").textContent = txt; };
 
-async function run(promise) {
+async function salvar(promise) {
   setSync("Salvando…");
-  const { data, error } = await promise;
-  if (error) {
+  try {
+    const r = await promise;
+    setSync("Salvo");
+    return r;
+  } catch (e) {
     setSync("");
-    alert("Não consegui salvar: " + error.message);
-    await load();
-    throw error;
+    alert("Não consegui salvar: " + e.message);
+    await carregar();
+    throw e;
   }
-  setSync("Salvo");
-  return data;
 }
 
-async function load() {
+async function carregar() {
   setSync("Carregando…");
-  const { data, error } = await sb.from("tarefas").select("*").order("created_at");
-  if (error) { setSync(""); alert("Erro ao carregar: " + error.message); return; }
-  rows = data;
-  setSync("");
-  renderAll();
-}
-
-async function patch(id, changes) {
-  const r = rows.find(x => x.id === id);
-  Object.assign(r, changes);
-  renderAll();
-  await run(sb.from("tarefas").update(changes).eq("id", id));
-}
-
-/* ---------- telas ---------- */
-
-function chip(group, val) {
-  if (!val) return "";
-  const [bg, fg] = OPTS[group][val] || ["#eee", "#333"];
-  return `<span class="chip" style="background:${bg};color:${fg}">${esc(val)}</span>`;
-}
-function select(group, field, id, val) {
-  const [bg, fg] = OPTS[group][val] || ["transparent", "inherit"];
-  const opts = ['<option value=""></option>', ...Object.keys(OPTS[group]).map(o => `<option${o === val ? " selected" : ""}>${esc(o)}</option>`)].join("");
-  return `<select data-id="${id}" data-f="${field}" style="background:${bg};color:${fg}">${opts}</select>`;
-}
-
-function doDia(d) {
-  return ativas().filter(t => {
-    if (!t.prazo || t.status === "Feito" || !t.tarefa) return false;
-    const p = parse(t.prazo);
-    if (iso(p) === iso(d)) return true;
-    return t.repetir === "Semanal" && d >= p && d.getDay() === p.getDay();
-  });
-}
-
-function renderAgenda() {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  $("todayLine").textContent = today.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const item = (t, extra = "") => {
-    const bar = (OPTS.projeto[t.projeto] || ["#ccc"])[0];
-    return `<div class="item" style="--bar:${bar}"><span class="title">${esc(t.tarefa)}</span><span class="meta">${extra}${chip("projeto", t.projeto)}${chip("status", t.status)}${chip("prioridade", t.prioridade)}</span></div>`;
-  };
-  let html = "";
-  const atrasadas = ativas().filter(t => t.tarefa && t.status !== "Feito" && t.prazo && t.repetir !== "Semanal" && parse(t.prazo) < today);
-  if (atrasadas.length) html += `<div class="group late"><h3>Atrasadas (${atrasadas.length})</h3>${atrasadas.map(t => item(t, `<span class="chip" style="background:#fee2e2;color:#991b1b">${fmt(t.prazo)}</span>`)).join("")}</div>`;
-  for (let k = 0; k < 8; k++) {
-    const d = new Date(today); d.setDate(today.getDate() + k);
-    const ts = doDia(d);
-    if (k > 1 && !ts.length) continue;
-    const nome = k === 0 ? "Hoje" : k === 1 ? "Amanhã" : d.toLocaleDateString("pt-BR", { weekday: "long" });
-    html += `<div class="group ${k === 0 ? "now" : ""}"><h3>${nome} · ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</h3>${ts.length ? ts.map(t => item(t)).join("") : '<p class="empty">Nada marcado.</p>'}</div>`;
+  try {
+    estado.tarefas = await db.listar("tarefas");
+  } catch (e) {
+    setSync("");
+    alert("Erro ao carregar: " + e.message);
+    return;
   }
-  const semPrazo = ativas().filter(t => t.tarefa && t.status !== "Feito" && !t.prazo);
-  if (semPrazo.length) html += `<div class="group"><h3>Sem prazo</h3>${semPrazo.map(t => item(t)).join("")}</div>`;
-  $("agendaList").innerHTML = html;
+  try {
+    estado.anotacoes = await db.listar("anotacoes");
+    estado.notasOk = true;
+  } catch (e) {
+    estado.anotacoes = [];
+    estado.notasOk = false;
+    if (!["PGRST205", "42P01"].includes(e.code)) console.warn("Anotações:", e.message);
+  }
+  setSync("");
+  renderTudo();
+}
+
+async function mudarTarefa(id, mudancas) {
+  Object.assign(achar(id), mudancas);
+  renderTudo();
+  await salvar(db.atualizar("tarefas", id, mudancas));
+}
+
+async function criarTarefa(obj) {
+  const nova = await salvar(db.inserir("tarefas", obj));
+  estado.tarefas.push(nova);
+  renderTudo();
+  return nova;
+}
+
+/* ---------------- peças ---------------- */
+
+const cor = (p) => PROJETOS[p] || "#555";
+const pj = (p) => (p ? `<span class="pj" style="--pc:${cor(p)}">${esc(p)}</span>` : "");
+
+function pontos(atual, attr, comNenhum = false) {
+  const nenhum = comNenhum ? `<button type="button" class="nenhum${!atual ? " on" : ""}" ${attr}="" title="Sem projeto" style="--pc:#555"></button>` : "";
+  return nenhum + Object.keys(PROJETOS).map((p) =>
+    `<button type="button" class="${p === atual ? "on" : ""}" ${attr}="${p}" title="${p}" style="--pc:${cor(p)}"></button>`).join("");
+}
+
+function item(t, extra = "") {
+  const alta = t.prioridade === "Alta";
+  return `<div class="item${alta ? " alta" : ""}" data-editar="${t.id}">
+    <button class="chk" data-concluir="${t.id}" title="Concluir" aria-label="Concluir"></button>
+    <span class="t"><div>${esc(t.tarefa)}</div><small>${pj(t.projeto)}${t.status && t.status !== "A fazer" ? `<span class="pill">${esc(t.status)}</span>` : ""}${t.repetir === "Semanal" ? '<span class="rep">↻ semanal</span>' : ""}</small></span>
+    ${extra}${alta ? '<span class="flag">Alta</span>' : ""}
+  </div>`;
+}
+
+/* ---------------- início ---------------- */
+
+function renderInicio() {
+  const h = hoje(), hIso = iso(h);
+  const dias = semana(estado.refSemana);
+  const selIso = estado.diaSel ? iso(estado.diaSel) : null;
+  const nesta = dias.some((d) => iso(d) === hIso);
+  const nAtras = ativas().filter((t) => atrasada(t, h)).length;
+
+  $("semanaTitulo").innerHTML = nesta ? "Esta semana<span>.</span>" : `Semana de ${fmt(iso(dias[0]))}<span>.</span>`;
+  $("semanaSub").textContent = `${fmt(iso(dias[0]))} – ${fmt(iso(dias[6]))}` + (nAtras ? ` · ${nAtras} atrasada${nAtras > 1 ? "s" : ""}` : "");
+  $("abrirMes").textContent = estado.refMes.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") + " ▾";
+
+  $("faixa").innerHTML = dias.map((d, k) => {
+    const ts = doDia(estado.tarefas, d), di = iso(d);
+    const cls = ["dia", di === hIso && "hoje", di === selIso && "sel", di < hIso && "passado"].filter(Boolean).join(" ");
+    const evs = ts.slice(0, 3).map((t) => `<div class="ev" style="--pc:${cor(t.projeto)}">${esc(t.tarefa)}</div>`).join("");
+    return `<button class="${cls}" data-dia="${di}"><h5>${DIAS[k]}<b>${d.getDate()}</b></h5>${evs}${ts.length > 3 ? `<div class="ev mais-ev">+${ts.length - 3}</div>` : ""}${ts.length ? '<i class="cont so-cel"></i>' : ""}</button>`;
+  }).join("");
+
+  // mês pequeno
+  const ref = estado.refMes, semanaIsos = new Set(dias.map(iso));
+  $("miniMes").textContent = ref.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  $("miniGrade").innerHTML = ["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="dow">${x}</span>`).join("") +
+    mes(ref).map((d) => {
+      const di = iso(d), ts = doDia(estado.tarefas, d);
+      const cls = [d.getMonth() !== ref.getMonth() && "fora", di === hIso && "hoje", di === selIso && "sel", semanaIsos.has(di) && "na-semana"].filter(Boolean).join(" ");
+      return `<button class="${cls}" data-dia="${di}"><span class="n">${d.getDate()}</span><span class="dots">${ts.slice(0, 3).map((t) => `<i style="--pc:${cor(t.projeto)}"></i>`).join("")}</span></button>`;
+    }).join("");
+  $("legenda").innerHTML = Object.keys(PROJETOS).map(pj).join("");
+
+  // criação rápida e anotação rápida
+  $("rapidaTexto").placeholder = `Nova tarefa para ${estado.diaSel ? nomeDia(estado.diaSel).toLowerCase() : "hoje"}…`;
+  $("rapidaProj").innerHTML = pontos(estado.projRapida, "data-pj-rapida");
+  $("notaProj").innerHTML = pontos(estado.projNota, "data-pj-nota", true);
+  $("notaRapida").hidden = !estado.notasOk;
+
+  // lista
+  $("lista").innerHTML = grupos(estado.tarefas, h, estado.diaSel).map((g) => {
+    const voltar = estado.diaSel ? '<button class="voltar" data-acao="limpar-dia">Ver a semana</button>' : "";
+    const extra = (t) => g.tipo === "late" ? `<span class="atrasado">${fmt(t.prazo)}</span>`
+      : g.tipo === "next" ? `<span class="pill">${DIAS[parse(g.quando[t.id]).getDay()]} ${fmt(g.quando[t.id])}</span>` : "";
+    const vazio = g.tipo === "today" ? "Nada para hoje." : "Nada marcado neste dia.";
+    return `<div class="grupo ${g.tipo}"><h4>${esc(g.titulo)}<b>${g.tarefas.length || ""}</b>${voltar}</h4>${g.tarefas.length ? g.tarefas.map((t) => item(t, extra(t))).join("") : `<p class="vazio">${vazio}</p>`}</div>`;
+  }).join("");
+}
+
+/* ---------------- tarefas e concluídas ---------------- */
+
+function chips(filtro, lista, attr) {
+  const n = (p) => lista.filter((x) => !p || x.projeto === p).length;
+  return [["", "Todas"], ...Object.keys(PROJETOS).map((p) => [p, p])].map(([v, txt]) =>
+    `<button class="${filtro.projeto === v ? "on" : ""}" ${attr}="${v}">${txt}${v === "" ? ` ${n("")}` : ""}</button>`).join("");
+}
+
+function opcoes(lista, atual, vazio) {
+  return (vazio !== undefined ? `<option value="">${vazio}</option>` : "") +
+    lista.map((o) => `<option${o === atual ? " selected" : ""}>${esc(o)}</option>`).join("");
+}
+
+function metaCel(t) {
+  const h = hoje();
+  return `<div class="cel-meta">${pj(t.projeto)}${t.prazo ? `<span class="${atrasada(t, h) ? "atrasado" : ""}">${DIAS[parse(t.prazo).getDay()]} ${fmt(t.prazo)}</span>` : ""}${t.repetir === "Semanal" ? '<span class="rep">↻</span>' : ""}${t.prioridade === "Alta" ? '<span class="flag">Alta</span>' : ""}</div>`;
 }
 
 function renderTarefas() {
-  $("seed").hidden = rows.length > 0;
-  $("tbody").innerHTML = ativas().map(t => `
-    <tr>
-      <td><input type="checkbox" data-done="${t.id}" title="Concluir"></td>
-      <td>${select("projeto", "projeto", t.id, t.projeto)}</td>
-      <td class="wrap"><input type="text" data-id="${t.id}" data-f="tarefa" value="${esc(t.tarefa)}" placeholder="Nova tarefa"></td>
-      <td>${select("status", "status", t.id, t.status)}</td>
-      <td><input type="date" data-id="${t.id}" data-f="prazo" value="${esc(t.prazo)}"></td>
-      <td>${select("repetir", "repetir", t.id, t.repetir)}</td>
-      <td class="muted">${dia(t.prazo)}</td>
-      <td>${select("prioridade", "prioridade", t.id, t.prioridade)}</td>
-      <td class="wrap"><input type="text" data-id="${t.id}" data-f="obs" value="${esc(t.obs)}"></td>
-      <td><button class="del" data-del="${t.id}" title="Excluir">×</button></td>
-    </tr>`).join("") || `<tr><td colspan="10" class="muted">Nenhuma tarefa.</td></tr>`;
+  $("seed").hidden = estado.tarefas.length > 0;
+  $("filtrosTarefas").innerHTML = chips(estado.filtroTarefas, ativas(), "data-filtro-t");
+  const h = hoje();
+  const lista = filtrar(ativas(), estado.filtroTarefas);
+  $("tbody").innerHTML = lista.map((t) => `
+    <tr data-linha="${t.id}">
+      <td><button class="chk" data-concluir="${t.id}" title="Concluir" aria-label="Concluir"></button></td>
+      <td class="t"><input type="text" data-id="${t.id}" data-f="tarefa" value="${esc(t.tarefa)}" placeholder="Nova tarefa">${metaCel(t)}</td>
+      <td><span class="sel-pj" style="--pc:${t.projeto ? cor(t.projeto) : "transparent"};--pc-b:${t.projeto ? "transparent" : "#555"}"><select data-id="${t.id}" data-f="projeto">${opcoes(Object.keys(PROJETOS), t.projeto, "—")}</select></span></td>
+      <td><select class="status" data-id="${t.id}" data-f="status">${opcoes(STATUS, t.status)}</select></td>
+      <td><span class="prazo${atrasada(t, h) ? " atrasado" : ""}"><input type="date" data-id="${t.id}" data-f="prazo" value="${esc(t.prazo)}">${t.repetir === "Semanal" ? '<span class="rep" title="Repete toda semana">↻</span>' : ""}</span></td>
+      <td><select class="${t.prioridade === "Alta" ? "alta" : ""}" data-id="${t.id}" data-f="prioridade">${opcoes(PRIORIDADES, t.prioridade)}</select></td>
+      <td><button class="mais-btn" data-editar="${t.id}" title="Mais opções" aria-label="Mais opções">⋯</button></td>
+    </tr>`).join("") || `<tr class="linha-vazia"><td colspan="7">${estado.filtroTarefas.busca || estado.filtroTarefas.projeto ? "Nenhuma tarefa encontrada." : "Nenhuma tarefa."}</td></tr>`;
 }
 
 function renderConcluidas() {
-  $("dbody").innerHTML = concluidas().map(t => `
+  $("dbody").innerHTML = concluidas().map((t) => `
     <tr>
-      <td>${chip("projeto", t.projeto)}</td>
-      <td class="wrap">${esc(t.tarefa)}</td>
-      <td>${chip("status", t.status)}</td>
-      <td>${fmt(t.prazo)}</td>
-      <td>${chip("repetir", t.repetir)}</td>
-      <td>${dia(t.prazo)}</td>
-      <td>${chip("prioridade", t.prioridade)}</td>
-      <td class="wrap">${esc(t.obs)}</td>
+      <td class="t">${esc(t.tarefa)}<div class="cel-meta">${pj(t.projeto)}<span>concluída ${fmt(t.concluida_em)}</span></div></td>
+      <td>${pj(t.projeto)}</td>
+      <td>${t.prazo ? fmt(t.prazo) : '<span class="muted">—</span>'}</td>
+      <td>${t.prioridade === "Alta" ? '<span class="flag">Alta</span>' : `<span class="muted">${esc(t.prioridade)}</span>`}</td>
       <td>${fmt(t.concluida_em)}</td>
       <td><button class="btn small" data-undo="${t.id}">Desfazer</button></td>
-    </tr>`).join("") || `<tr><td colspan="10" class="muted">Nenhuma tarefa concluída.</td></tr>`;
+    </tr>`).join("") || `<tr class="linha-vazia"><td colspan="6">Nenhuma tarefa concluída.</td></tr>`;
 }
 
-let calRef = new Date(); calRef.setDate(1);
-function renderCalendario() {
-  $("month").textContent = calRef.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  const start = new Date(calRef); start.setDate(1 - calRef.getDay());
-  const todayIso = iso(new Date());
-  let html = DIAS.map(d => `<div class="dow">${d}</div>`).join("");
-  for (let k = 0; k < 42; k++) {
-    const d = new Date(start); d.setDate(start.getDate() + k);
-    const cls = ["day", d.getMonth() !== calRef.getMonth() ? "out" : "", iso(d) === todayIso ? "today" : ""].join(" ");
-    const evs = doDia(d).filter(t => ["Agendada", "A fazer"].includes(t.status)).map(t => {
-      const [bg, fg] = OPTS.projeto[t.projeto] || ["#eee", "#333"];
-      return `<div class="ev" style="background:${bg};color:${fg}" title="${esc(t.projeto)} · ${esc(t.status)}">${esc(t.tarefa)}</div>`;
-    }).join("");
-    html += `<div class="${cls}"><span class="num">${d.getDate()}</span>${evs}</div>`;
-  }
-  $("grid").innerHTML = html;
+/* ---------------- anotações ---------------- */
+
+const dataHora = (s) => {
+  const d = new Date(s);
+  return `${fmt(iso(d))} · ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+function renderNotas() {
+  $("avisoNotas").hidden = estado.notasOk;
+  $("filtrosNotas").innerHTML = estado.notasOk ? chips(estado.filtroNotas, estado.anotacoes, "data-filtro-n") : "";
+  $("buscaNotas").hidden = !estado.notasOk;
+  if (!estado.notasOk) { $("notas").innerHTML = ""; return; }
+  const lista = filtrar(estado.anotacoes, estado.filtroNotas);
+  $("notas").innerHTML = lista.map((n) => `
+    <div class="nota">
+      <div class="nota-topo"><span>${dataHora(n.created_at)}</span>${pj(n.projeto)}</div>
+      <textarea data-nota="${n.id}" rows="3" aria-label="Texto da anotação">${esc(n.texto)}</textarea>
+      <div class="nota-pe">
+        <span class="pontos">${pontos(n.projeto, `data-nota-id="${n.id}" data-nota-pj`, true)}</span>
+        <button class="btn small" data-virar="${n.id}">→ Virar tarefa</button>
+        <button class="btn ghost small perigo" data-del-nota="${n.id}">Excluir</button>
+      </div>
+    </div>`).join("") || `<p class="vazio">${estado.anotacoes.length ? "Nenhuma anotação encontrada." : "Nenhuma anotação ainda. Use o campo \"Anotação rápida\" no Início."}</p>`;
 }
 
-function renderAll() { renderAgenda(); renderTarefas(); renderConcluidas(); renderCalendario(); }
+function renderTudo() { renderInicio(); renderTarefas(); renderConcluidas(); renderNotas(); }
 
-/* ---------- eventos ---------- */
+/* ---------------- editor ---------------- */
 
-document.addEventListener("change", async e => {
+function seg(id, lista, atual, opts = {}) {
+  $(id).innerHTML = lista.map(([v, txt]) =>
+    `<button type="button" data-v="${esc(v)}" class="${v === (atual ?? "") ? "on" : ""}${opts.vermelho === v ? " vermelho" : ""}${opts.pj && v ? " pj" : ""}" ${opts.pj && v ? `style="--pc:${cor(v)}"` : ""}>${esc(txt)}</button>`).join("");
+}
+const valorSeg = (id) => $(id).querySelector("button.on")?.dataset.v ?? "";
+
+function abrirEditor(id) {
+  const t = achar(id);
+  if (!t) return;
+  estado.editando = id;
+  $("edTarefa").value = t.tarefa;
+  seg("edProjeto", [["", "—"], ...Object.keys(PROJETOS).map((p) => [p, p])], t.projeto, { pj: true });
+  seg("edStatus", STATUS.map((s) => [s, s]), t.status);
+  $("edPrazo").value = t.prazo || "";
+  seg("edRepetir", REPETIR.map((s) => [s, s]), t.repetir);
+  seg("edPrioridade", PRIORIDADES.map((s) => [s, s]), t.prioridade, { vermelho: "Alta" });
+  $("edObs").value = t.obs || "";
+  $("editor").showModal();
+}
+
+/* ---------------- abas ---------------- */
+
+function trocarAba(nome) {
+  document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("active", b.dataset.tab === nome));
+  document.querySelectorAll("main section").forEach((s) => s.classList.toggle("active", s.id === nome));
+  scrollTo(0, 0);
+}
+
+/* ---------------- eventos ---------------- */
+
+document.addEventListener("change", async (e) => {
   const el = e.target;
-  if (el.dataset.done) {
-    await patch(el.dataset.done, { concluida_em: iso(new Date()) });
-  } else if (el.dataset.f && el.dataset.id) {
+  if (el.dataset.f && el.dataset.id) {
     const f = el.dataset.f;
-    const v = ["prazo", "projeto"].includes(f) ? (el.value || null) : el.value;
-    await patch(el.dataset.id, { [f]: v });
+    const v = ["prazo", "projeto"].includes(f) ? el.value || null : el.value;
+    await mudarTarefa(el.dataset.id, { [f]: v });
+  } else if (el.dataset.nota) {
+    const n = estado.anotacoes.find((x) => x.id === el.dataset.nota);
+    if (!n || n.texto === el.value) return;
+    const m = { texto: el.value, updated_at: new Date().toISOString() };
+    Object.assign(n, m);
+    await salvar(db.atualizar("anotacoes", n.id, m));
   }
 });
 
-document.addEventListener("click", async e => {
-  const el = e.target;
-  if (el.dataset.tab) {
-    document.querySelectorAll("nav button, main section").forEach(n => n.classList.remove("active"));
-    el.classList.add("active"); $(el.dataset.tab).classList.add("active");
-  } else if (el.dataset.del) {
-    if (!confirm("Excluir esta tarefa?")) return;
-    rows = rows.filter(r => r.id !== el.dataset.del); renderAll();
-    await run(sb.from("tarefas").delete().eq("id", el.dataset.del));
-  } else if (el.dataset.undo) {
-    await patch(el.dataset.undo, { concluida_em: null });
-  } else if (el.id === "add") {
-    const nova = await run(sb.from("tarefas").insert({}).select().single());
-    rows.push(nova); renderAll();
-    const inputs = document.querySelectorAll('input[data-f="tarefa"]'); inputs[inputs.length - 1]?.focus();
-  } else if (el.id === "seed") {
-    el.disabled = true; // evita importar duas vezes com clique duplo
-    try { await run(sb.from("tarefas").insert(SEED)); await load(); } finally { el.disabled = false; }
-  } else if (el.id === "prev") { calRef.setMonth(calRef.getMonth() - 1); renderCalendario(); }
-  else if (el.id === "next") { calRef.setMonth(calRef.getMonth() + 1); renderCalendario(); }
-  else if (el.id === "todayBtn") { calRef = new Date(); calRef.setDate(1); renderCalendario(); }
-  else if (el.id === "logout") { await sb.auth.signOut(); }
+document.addEventListener("input", (e) => {
+  if (e.target.id === "buscaTarefas") { estado.filtroTarefas.busca = e.target.value; renderTarefas(); }
+  if (e.target.id === "buscaNotas") { estado.filtroNotas.busca = e.target.value; renderNotas(); }
 });
 
-$("loginForm").addEventListener("submit", async e => {
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("button, [data-editar], tr[data-linha]");
+  if (!el) return;
+  const d = el.dataset;
+
+  if (d.tab) return trocarAba(d.tab);
+
+  if (d.concluir) { e.stopPropagation(); return mudarTarefa(d.concluir, { concluida_em: iso(hoje()) }); }
+  if (d.undo) return mudarTarefa(d.undo, { concluida_em: null });
+
+  if (d.dia) {
+    const dia = parse(d.dia);
+    estado.diaSel = estado.diaSel && iso(estado.diaSel) === d.dia ? null : dia;
+    estado.refSemana = dia;
+    if (estado.diaSel) estado.refMes = new Date(dia.getFullYear(), dia.getMonth(), 1);
+    if (celular()) $("mini").classList.remove("aberto");
+    return renderInicio();
+  }
+
+  if (d.pjRapida !== undefined) {
+    estado.projRapida = d.pjRapida;
+    localStorage.setItem("agenda.ultimoProjeto", d.pjRapida);
+    renderInicio();
+    return $("rapidaTexto").focus();
+  }
+  if (d.pjNota !== undefined && d.notaId === undefined) { estado.projNota = d.pjNota || null; return renderInicio(); }
+  if (d.notaId !== undefined && d.notaPj !== undefined) {
+    const n = estado.anotacoes.find((x) => x.id === d.notaId);
+    const m = { projeto: d.notaPj || null, updated_at: new Date().toISOString() };
+    Object.assign(n, m);
+    renderNotas();
+    return salvar(db.atualizar("anotacoes", n.id, m));
+  }
+  if (d.virar) {
+    const n = estado.anotacoes.find((x) => x.id === d.virar);
+    const txt = n.texto.trim();
+    if (!txt) return alert("A anotação está vazia.");
+    const primeira = txt.split("\n")[0].slice(0, 120);
+    await criarTarefa({ tarefa: primeira, obs: txt === primeira ? "" : txt, prazo: iso(hoje()), projeto: n.projeto || null, status: "A fazer", prioridade: "Média", repetir: "Não" });
+    setSync("Tarefa criada para hoje");
+    return;
+  }
+  if (d.delNota) {
+    if (!confirm("Excluir esta anotação?")) return;
+    estado.anotacoes = estado.anotacoes.filter((x) => x.id !== d.delNota);
+    renderNotas();
+    return salvar(db.apagar("anotacoes", d.delNota));
+  }
+
+  if (d.filtroT !== undefined) { estado.filtroTarefas.projeto = d.filtroT; return renderTarefas(); }
+  if (d.filtroN !== undefined) { estado.filtroNotas.projeto = d.filtroN; return renderNotas(); }
+
+  if (el.closest(".seg")) {
+    el.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === el));
+    return;
+  }
+
+  if (d.editar && !e.target.closest("input, select")) return abrirEditor(d.editar);
+  if (d.linha && celular() && !e.target.closest(".chk")) return abrirEditor(d.linha);
+
+  switch (d.acao) {
+    case "sem-ant": case "sem-prox": {
+      const r = estado.refSemana;
+      estado.refSemana = new Date(r.getFullYear(), r.getMonth(), r.getDate() + (d.acao === "sem-ant" ? -7 : 7));
+      estado.diaSel = null;
+      return renderInicio();
+    }
+    case "mes-ant": case "mes-prox": {
+      const r = estado.refMes;
+      estado.refMes = new Date(r.getFullYear(), r.getMonth() + (d.acao === "mes-ant" ? -1 : 1), 1);
+      return renderInicio();
+    }
+    case "limpar-dia": estado.diaSel = null; return renderInicio();
+    case "abrir-mes": return $("mini").classList.toggle("aberto");
+    case "fab": trocarAba("inicio"); return $("rapidaTexto").focus();
+    case "nova": {
+      trocarAba("tarefas");
+      estado.filtroTarefas = { projeto: "", busca: "" };
+      $("buscaTarefas").value = "";
+      await criarTarefa({});
+      const inputs = document.querySelectorAll('#tbody input[data-f="tarefa"]');
+      return inputs[inputs.length - 1]?.focus();
+    }
+    case "ed-salvar": {
+      const id = estado.editando;
+      $("editor").close();
+      return mudarTarefa(id, {
+        tarefa: $("edTarefa").value.trim(), projeto: valorSeg("edProjeto") || null, status: valorSeg("edStatus"),
+        prazo: $("edPrazo").value || null, repetir: valorSeg("edRepetir"), prioridade: valorSeg("edPrioridade"), obs: $("edObs").value,
+      });
+    }
+    case "ed-concluir": $("editor").close(); return mudarTarefa(estado.editando, { concluida_em: iso(hoje()) });
+    case "ed-excluir": {
+      if (!confirm("Excluir esta tarefa?")) return;
+      const id = estado.editando;
+      $("editor").close();
+      estado.tarefas = estado.tarefas.filter((t) => t.id !== id);
+      renderTudo();
+      return salvar(db.apagar("tarefas", id));
+    }
+  }
+
+  if (el.id === "seed") {
+    el.disabled = true; // evita importar duas vezes com clique duplo
+    try { await salvar(db.inserir("tarefas", SEED)); await carregar(); } finally { el.disabled = false; }
+  } else if (el.id === "logout") {
+    await db.sair();
+  }
+});
+
+$("rapida").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const txt = $("rapidaTexto").value.trim();
+  if (!txt) return;
+  $("rapidaTexto").value = "";
+  await criarTarefa({ tarefa: txt, prazo: iso(estado.diaSel ?? hoje()), projeto: estado.projRapida, status: "A fazer", prioridade: "Média", repetir: "Não" });
+});
+
+async function adicionarNota() {
+  const txt = $("notaTexto").value.trim();
+  if (!txt) return;
+  const nova = await salvar(db.inserir("anotacoes", { texto: txt, projeto: estado.projNota }));
+  $("notaTexto").value = "";
+  estado.anotacoes.unshift(nova);
+  renderNotas();
+  setSync("Anotação salva");
+}
+$("notaRapida").addEventListener("submit", (e) => { e.preventDefault(); adicionarNota(); });
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "notaTexto" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return adicionarNota(); }
+  if (e.target.id === "rapidaTexto" && e.key === "Escape") return e.target.blur();
+  const digitando = e.target.closest?.("input, textarea, select, [contenteditable]");
+  if (!digitando && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "n" && !$("app").hidden && !$("editor").open) {
+    e.preventDefault();
+    trocarAba("inicio");
+    $("rapidaTexto").focus();
+  }
+});
+
+$("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginError").textContent = "";
-  const user = $("email").value.trim().toLowerCase();
-  const email = user.includes("@") ? user : `${user}@${LOGIN_DOMAIN}`;
-  const { error } = await sb.auth.signInWithPassword({ email, password: $("password").value });
-  if (error) $("loginError").textContent = "Usuário ou senha incorretos.";
+  try { await db.entrar($("usuario").value, $("senha").value); }
+  catch { $("loginError").textContent = "Usuário ou senha incorretos."; }
 });
 
 // Ao voltar para a aba/app, busca o que mudou em outros aparelhos
 document.addEventListener("visibilitychange", () => {
-  // Não recarrega se você estiver no meio de uma edição (perderia o texto ainda não salvo)
-  const editando = document.activeElement?.matches?.("input[data-f], select[data-f]");
-  if (document.visibilityState === "visible" && !$("app").hidden && !editando) load();
+  // Não recarrega no meio de uma edição (perderia o texto ainda não salvo)
+  const editando = document.activeElement?.matches?.("input, textarea, select") || $("editor").open;
+  if (document.visibilityState === "visible" && !$("app").hidden && !editando) carregar();
 });
 
-function showApp(logged) {
-  $("login").hidden = logged;
-  $("app").hidden = !logged;
-  if (logged) load(); else rows = [];
-}
-
-sb.auth.onAuthStateChange((event, session) => {
-  if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") showApp(!!session);
+db.aoMudarSessao((logado) => {
+  $("login").hidden = logado;
+  $("app").hidden = !logado;
+  if (logado) {
+    const aba = location.hash.slice(1);
+    if ($(aba)?.matches("main section")) trocarAba(aba);
+    carregar();
+  } else { estado.tarefas = []; estado.anotacoes = []; }
 });
