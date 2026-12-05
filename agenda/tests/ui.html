@@ -33,7 +33,10 @@ try {
 
   // a chave abre sempre em Anotação, mesmo se a última escolha foi Tarefa
   ok($('#tipoRapido [data-tipo="anotacao"]').classList.contains("on") && $("#rapidaTexto").placeholder === "Nova anotação", "chave abre em Anotação");
+  const posNota = $("#rapidaProj button").getBoundingClientRect();
   $('#tipoRapido [data-tipo="tarefa"]').click();
+  const posTarefa = $("#rapidaProj button").getBoundingClientRect();
+  ok(posNota.left === posTarefa.left && posNota.top === posTarefa.top, `bolinhas não mudam de lugar ao trocar a chave (${posNota.left},${posNota.top} → ${posTarefa.left},${posTarefa.top})`);
 
   // criação rápida
   const n0 = d.querySelectorAll("#lista .grupo.today .item").length;
