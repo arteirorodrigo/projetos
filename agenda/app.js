@@ -21,10 +21,12 @@ const estado = {
   filtroTarefas: { projeto: "", busca: "" }, filtroNotas: { projeto: "", busca: "" },
   projRapida: localStorage.getItem("agenda.ultimoProjeto") || "MFL",
   projNota: null, editando: null,
+  tipoRapido: localStorage.getItem("agenda.tipoRapido") === "anotacao" ? "anotacao" : "tarefa",
 };
 const ativas = () => estado.tarefas.filter((t) => !t.concluida_em);
 const concluidas = () => estado.tarefas.filter((t) => t.concluida_em).sort((a, b) => b.concluida_em.localeCompare(a.concluida_em));
 const achar = (id) => estado.tarefas.find((t) => t.id === id);
+const tipoAtual = () => (estado.notasOk ? estado.tipoRapido : "tarefa");
 
 /* ---------------- dados ---------------- */
 
@@ -129,10 +131,13 @@ function renderInicio() {
     }).join("");
   $("legenda").innerHTML = Object.keys(PROJETOS).map(pj).join("");
 
-  // criação rápida e anotação rápida
-  $("rapidaProj").innerHTML = pontos(estado.projRapida, "data-pj-rapida");
-  $("notaProj").innerHTML = pontos(estado.projNota, "data-pj-nota", true);
-  $("notaRapida").hidden = !estado.notasOk;
+  // campo único: tarefa ou anotação (sem a tabela de anotações, só tarefa)
+  const tipo = tipoAtual();
+  $("tipoRapido").hidden = !estado.notasOk;
+  $("tipoRapido").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tipo === tipo));
+  $("rapida").classList.toggle("modo-nota", tipo === "anotacao");
+  $("rapidaTexto").placeholder = tipo === "anotacao" ? "Nova anotação" : "Nova tarefa";
+  $("rapidaProj").innerHTML = tipo === "anotacao" ? pontos(estado.projNota, "data-pj-rapida", true) : pontos(estado.projRapida, "data-pj-rapida");
 
   // lista
   $("lista").innerHTML = grupos(estado.tarefas, h, estado.diaSel).map((g) => {
@@ -304,13 +309,18 @@ document.addEventListener("click", async (e) => {
     return renderInicio();
   }
 
-  if (d.pjRapida !== undefined) {
-    estado.projRapida = d.pjRapida;
-    localStorage.setItem("agenda.ultimoProjeto", d.pjRapida);
+  if (d.tipo) {
+    estado.tipoRapido = d.tipo;
+    localStorage.setItem("agenda.tipoRapido", d.tipo);
     renderInicio();
     return $("rapidaTexto").focus();
   }
-  if (d.pjNota !== undefined && d.notaId === undefined) { estado.projNota = d.pjNota || null; return renderInicio(); }
+  if (d.pjRapida !== undefined) {
+    if (tipoAtual() === "anotacao") estado.projNota = d.pjRapida || null;
+    else { estado.projRapida = d.pjRapida; localStorage.setItem("agenda.ultimoProjeto", d.pjRapida); }
+    renderInicio();
+    return $("rapidaTexto").focus();
+  }
   if (d.notaId !== undefined && d.notaPj !== undefined) {
     const n = estado.anotacoes.find((x) => x.id === d.notaId);
     const m = { projeto: d.notaPj || null, updated_at: new Date().toISOString() };
@@ -389,27 +399,35 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+// Campo único do Início: Enter salva como tarefa ou anotação, conforme a chave
+let salvandoRapida = false;
 $("rapida").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const txt = $("rapidaTexto").value.trim();
-  if (!txt) return;
-  $("rapidaTexto").value = "";
-  await criarTarefa({ tarefa: txt, prazo: iso(estado.diaSel ?? hoje()), projeto: estado.projRapida, status: "A fazer", prioridade: "Média", repetir: "Não" });
+  const campo = $("rapidaTexto");
+  const tipo = tipoAtual();
+  const txt = tipo === "anotacao" ? campo.value.trim() : campo.value.replace(/\s*\n\s*/g, " ").trim();
+  if (!txt || salvandoRapida) return;
+  salvandoRapida = true; // evita salvar duas vezes com Enter repetido
+  try {
+    if (tipo === "anotacao") {
+      const nova = await salvar(db.inserir("anotacoes", { texto: txt, projeto: estado.projNota }));
+      estado.anotacoes.unshift(nova);
+      renderNotas();
+      setSync("Anotação salva");
+    } else {
+      await criarTarefa({ tarefa: txt, prazo: iso(estado.diaSel ?? hoje()), projeto: estado.projRapida, status: "A fazer", prioridade: "Média", repetir: "Não" });
+    }
+    campo.value = ""; // só limpa depois de salvar: se der erro, o texto fica
+  } catch { /* salvar() já avisou */ } finally {
+    salvandoRapida = false;
+  }
 });
 
-async function adicionarNota() {
-  const txt = $("notaTexto").value.trim();
-  if (!txt) return;
-  const nova = await salvar(db.inserir("anotacoes", { texto: txt, projeto: estado.projNota }));
-  $("notaTexto").value = "";
-  estado.anotacoes.unshift(nova);
-  renderNotas();
-  setSync("Anotação salva");
-}
-$("notaRapida").addEventListener("submit", (e) => { e.preventDefault(); adicionarNota(); });
-
 document.addEventListener("keydown", (e) => {
-  if (e.target.id === "notaTexto" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return adicionarNota(); }
+  if (e.target.id === "rapidaTexto" && e.key === "Enter" && !(e.shiftKey && tipoAtual() === "anotacao")) {
+    e.preventDefault(); // Enter salva; Shift+Enter pula linha só em Anotação
+    return $("rapida").requestSubmit();
+  }
   if (e.key === "Escape" && !$("menu").hidden) return abrirMenu(false);
   if (e.target.id === "rapidaTexto" && e.key === "Escape") return e.target.blur();
   const digitando = e.target.closest?.("input, textarea, select, [contenteditable]");

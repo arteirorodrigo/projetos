@@ -64,23 +64,20 @@
             <div class="mini-grade" id="miniGrade"></div>
             <div class="legenda" id="legenda"></div>
           </div>
-
-          <form class="nota-rapida" id="notaRapida">
-            <h4>Anotação rápida</h4>
-            <textarea id="notaTexto" rows="3" placeholder="Escreva aqui…"></textarea>
-            <div class="nota-rapida-pe">
-              <span class="pontos" id="notaProj"></span>
-              <button class="btn small" type="submit">Adicionar</button>
-            </div>
-          </form>
         </aside>
 
         <div class="principal">
           <form class="rapida" id="rapida">
             <span class="mais">+</span>
-            <input type="text" id="rapidaTexto" placeholder="Nova tarefa" aria-label="Nova tarefa" autocomplete="off" enterkeyhint="done">
-            <span class="pontos" id="rapidaProj"></span>
-            <kbd class="so-pc">N</kbd>
+            <textarea id="rapidaTexto" rows="1" placeholder="Nova tarefa" aria-label="Nova tarefa ou anotação" autocomplete="off" enterkeyhint="send"></textarea>
+            <div class="rapida-opcoes">
+              <span class="tipo" id="tipoRapido" role="group" aria-label="Tipo">
+                <button type="button" data-tipo="tarefa" class="on">Tarefa</button>
+                <button type="button" data-tipo="anotacao">Anotação</button>
+              </span>
+              <span class="pontos" id="rapidaProj"></span>
+              <kbd class="so-pc">N</kbd>
+            </div>
           </form>
           <div class="semana-topo">
             <div>
