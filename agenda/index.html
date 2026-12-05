@@ -40,7 +40,12 @@
     </nav>
     <div class="topo-dir">
       <span class="sync" id="sync"></span>
-      <button class="btn ghost small" id="logout">Sair</button>
+      <div class="menu-wrap">
+        <button class="arw menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i></i><i></i><i></i></button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button id="logout" role="menuitem">Sair</button>
+        </div>
+      </div>
     </div>
   </header>
 

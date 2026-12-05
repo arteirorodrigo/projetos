@@ -16,6 +16,16 @@ await abrir(f, "../index.html?demo");
 const w = f.contentWindow, d = w.document, $ = (s) => d.querySelector(s);
 
 try {
+  // menu ☰ com Sair
+  ok($("#menu")?.hidden === true && !$(".topo > #logout"), "Sair não fica solto no topo; menu começa fechado");
+  $("#menuBtn").click();
+  ok(!$("#menu").hidden && $("#menu #logout"), "☰ abre o menu com Sair");
+  $("#lista").click();
+  ok($("#menu").hidden, "clicar fora fecha o menu");
+  $("#menuBtn").click();
+  d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ok($("#menu").hidden, "Esc fecha o menu");
+
   // criação rápida
   const n0 = d.querySelectorAll("#lista .grupo.today .item").length;
   $("#rapidaTexto").value = "Teste <rápido> & cia";

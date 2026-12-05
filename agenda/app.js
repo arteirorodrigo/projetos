@@ -278,6 +278,13 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "buscaNotas") { estado.filtroNotas.busca = e.target.value; renderNotas(); }
 });
 
+/* menu ☰ */
+const abrirMenu = (sim) => { $("menu").hidden = !sim; $("menuBtn").setAttribute("aria-expanded", sim); };
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#menuBtn")) return abrirMenu($("menu").hidden);
+  if (!e.target.closest("#menu")) abrirMenu(false);
+});
+
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("button, [data-editar], tr[data-linha]");
   if (!el) return;
@@ -377,6 +384,7 @@ document.addEventListener("click", async (e) => {
     el.disabled = true; // evita importar duas vezes com clique duplo
     try { await salvar(db.inserir("tarefas", SEED)); await carregar(); } finally { el.disabled = false; }
   } else if (el.id === "logout") {
+    abrirMenu(false);
     await db.sair();
   }
 });
@@ -402,6 +410,7 @@ $("notaRapida").addEventListener("submit", (e) => { e.preventDefault(); adiciona
 
 document.addEventListener("keydown", (e) => {
   if (e.target.id === "notaTexto" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return adicionarNota(); }
+  if (e.key === "Escape" && !$("menu").hidden) return abrirMenu(false);
   if (e.target.id === "rapidaTexto" && e.key === "Escape") return e.target.blur();
   const digitando = e.target.closest?.("input, textarea, select, [contenteditable]");
   if (!digitando && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "n" && !$("app").hidden && !$("editor").open) {

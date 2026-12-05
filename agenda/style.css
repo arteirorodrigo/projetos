@@ -60,6 +60,15 @@ kbd { font: 600 11px var(--texto); color: var(--muted); border: 1px solid var(--
 .logo-pequeno { height: 20px; display: none; }
 .abas { display: flex; gap: 4px; }
 .topo-dir { justify-self: end; display: flex; align-items: center; gap: 12px; }
+.menu-wrap { position: relative; }
+.menu-btn { width: 36px; height: 36px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+.menu-btn i { display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--ink2); }
+.menu-btn:hover i, .menu-btn[aria-expanded="true"] i { background: var(--ink); }
+.menu-btn[aria-expanded="true"] { border-color: #3a3a3a; background: var(--s2); }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; background: var(--s1); border: 1px solid #2c2c2c; border-radius: 12px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.55); z-index: 30; }
+.menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: var(--ink2); font-weight: 500; }
+.menu button:hover { background: var(--s2); color: var(--ink); }
+#logout:hover { color: var(--red); }
 .abas button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; color: var(--muted); cursor: pointer; font-weight: 500; }
 .abas button:hover { color: var(--ink); }
 .abas button.active { background: var(--s2); color: var(--ink); }
