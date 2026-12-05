@@ -57,7 +57,8 @@ try {
   terca.click();
   await espera(50);
   ok(d.querySelectorAll("#lista .grupo").length === 1 && $("#faixa .dia.sel"), "clicar no dia mostra só aquele dia");
-  ok($("#rapidaTexto").placeholder.includes("terça"), "placeholder fala do dia selecionado");
+  ok($("#rapidaTexto").placeholder === "Nova tarefa", "campo diz só Nova tarefa");
+  ok($("#rapida").compareDocumentPosition($(".semana-topo")) & Node.DOCUMENT_POSITION_FOLLOWING, "Nova tarefa fica acima de Esta semana");
   $("#rapidaTexto").value = "No dia escolhido";
   $("#rapida").requestSubmit();
   await espera(150);

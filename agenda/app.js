@@ -1,4 +1,4 @@
-import { PROJETOS, STATUS, PRIORIDADES, REPETIR, DIAS, parse, iso, fmt, esc, nomeDia, doDia, atrasada, semana, mes, grupos, filtrar } from "./logic.js";
+import { PROJETOS, STATUS, PRIORIDADES, REPETIR, DIAS, parse, iso, fmt, esc, doDia, atrasada, semana, mes, grupos, filtrar } from "./logic.js";
 
 // ?demo usa dados de exemplo em memória (para conferir telas sem login)
 const db = await import(new URLSearchParams(location.search).has("demo") ? "./db-demo.js" : "./db.js");
@@ -130,7 +130,6 @@ function renderInicio() {
   $("legenda").innerHTML = Object.keys(PROJETOS).map(pj).join("");
 
   // criação rápida e anotação rápida
-  $("rapidaTexto").placeholder = `Nova tarefa para ${estado.diaSel ? nomeDia(estado.diaSel).toLowerCase() : "hoje"}…`;
   $("rapidaProj").innerHTML = pontos(estado.projRapida, "data-pj-rapida");
   $("notaProj").innerHTML = pontos(estado.projNota, "data-pj-nota", true);
   $("notaRapida").hidden = !estado.notasOk;
