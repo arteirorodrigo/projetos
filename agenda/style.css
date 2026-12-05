@@ -69,6 +69,8 @@ kbd { font: 600 11px var(--texto); color: var(--muted); border: 1px solid var(--
 .menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: var(--ink2); font-weight: 500; }
 .menu button:hover { background: var(--s2); color: var(--ink); }
 #logout:hover { color: var(--red); }
+.menu button.active { color: var(--ink); background: var(--s2); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
 .abas button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; color: var(--muted); cursor: pointer; font-weight: 500; }
 .abas button:hover { color: var(--ink); }
 .abas button.active { background: var(--s2); color: var(--ink); }

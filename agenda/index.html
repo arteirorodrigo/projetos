@@ -36,13 +36,14 @@
       <button data-tab="inicio" class="active"><i class="ic ic-inicio"></i>Início</button>
       <button data-tab="tarefas"><i class="ic ic-tarefas"></i>Tarefas</button>
       <button data-tab="anotacoes"><i class="ic ic-anotacoes"></i>Anotações</button>
-      <button data-tab="concluidas"><i class="ic ic-concluidas"></i>Concluídas</button>
     </nav>
     <div class="topo-dir">
       <span class="sync" id="sync"></span>
       <div class="menu-wrap">
         <button class="arw menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i></i><i></i><i></i></button>
         <div class="menu" id="menu" role="menu" hidden>
+          <button data-tab="concluidas" role="menuitem">Concluídas</button>
+          <hr>
           <button id="logout" role="menuitem">Sair</button>
         </div>
       </div>

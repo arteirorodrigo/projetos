@@ -25,6 +25,11 @@ try {
   $("#menuBtn").click();
   d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   ok($("#menu").hidden, "Esc fecha o menu");
+  ok(!$('#abas [data-tab="concluidas"]') && $('#menu [data-tab="concluidas"]'), "Concluídas fica no menu, não nas abas");
+  $("#menuBtn").click();
+  $('#menu [data-tab="concluidas"]').click();
+  ok($("#concluidas").classList.contains("active") && $("#menu").hidden, "Concluídas do menu abre a página e fecha o menu");
+  $('#abas [data-tab="inicio"]').click();
 
   // criação rápida
   const n0 = d.querySelectorAll("#lista .grupo.today .item").length;

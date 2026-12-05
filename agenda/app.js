@@ -251,7 +251,8 @@ function abrirEditor(id) {
 /* ---------------- abas ---------------- */
 
 function trocarAba(nome) {
-  document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("active", b.dataset.tab === nome));
+  abrirMenu(false);
+  document.querySelectorAll("#abas button, #menu [data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === nome));
   document.querySelectorAll("main section").forEach((s) => s.classList.toggle("active", s.id === nome));
   scrollTo(0, 0);
 }
