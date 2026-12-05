@@ -42,7 +42,7 @@ A aba Anotações precisa de uma tabela nova. Uma vez só:
 
 ## Como funciona
 - **Início**: a semana (com as tarefas de cada dia), o mês pequeno ao lado e a lista: atrasadas, hoje, resto da semana, próximos dias e sem prazo. Clique num dia para ver só ele; clique de novo para voltar.
-- **Campo do topo (tarefa ou anotação)**: no Início, escolha na chave **Tarefa** ou **Anotação**, escreva e aperte Enter. Tarefa vai para o dia selecionado (ou hoje) com o projeto das bolinhas; anotação vai para a aba Anotações (Shift+Enter pula linha; a bolinha tracejada deixa sem projeto). A chave lembra a última escolha. Tecla **N** leva direto para o campo; no celular, use o botão vermelho **+**.
+- **Campo do topo (tarefa ou anotação)**: no Início, escolha na chave **Tarefa** ou **Anotação**, escreva e aperte Enter. Tarefa vai para o dia selecionado (ou hoje) com o projeto das bolinhas; anotação vai para a aba Anotações (Shift+Enter pula linha). A bolinha tracejada deixa sem projeto. A chave abre sempre em Anotação. Tecla **N** leva direto para o campo; no celular, use o botão vermelho **+**.
 - **Bolinha ○** conclui a tarefa; ela vai para **Concluídas** (no menu ☰, onde dá para desfazer).
 - **Tarefas**: tabela para editar tudo na própria linha. O **⋯** abre todos os campos (Repetir, Observações, Excluir). No celular, toque na tarefa.
 - **Anotações**: na aba, edite o texto, escolha o projeto, transforme em tarefa ou exclua.

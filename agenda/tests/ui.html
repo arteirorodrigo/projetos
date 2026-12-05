@@ -31,6 +31,10 @@ try {
   ok($("#concluidas").classList.contains("active") && $("#menu").hidden, "Concluídas do menu abre a página e fecha o menu");
   $('#abas [data-tab="inicio"]').click();
 
+  // a chave abre sempre em Anotação, mesmo se a última escolha foi Tarefa
+  ok($('#tipoRapido [data-tipo="anotacao"]').classList.contains("on") && $("#rapidaTexto").placeholder === "Nova anotação", "chave abre em Anotação");
+  $('#tipoRapido [data-tipo="tarefa"]').click();
+
   // criação rápida
   const n0 = d.querySelectorAll("#lista .grupo.today .item").length;
   $("#rapidaTexto").value = "Teste <rápido> & cia";
@@ -102,7 +106,7 @@ try {
   $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
   d.querySelector('#abas [data-tab="inicio"]').click();
   ok(!$("#notaRapida") && !$("#notaTexto"), "não existe mais o bloco Anotação rápida separado");
-  ok($('#tipoRapido [data-tipo="tarefa"]').classList.contains("on"), "chave começa em Tarefa");
+  ok($('#tipoRapido [data-tipo="tarefa"]').classList.contains("on"), "chave fica onde você deixou durante o uso");
   $('#tipoRapido [data-tipo="anotacao"]').click();
   ok($("#rapidaTexto").placeholder === "Nova anotação", "chave em Anotação muda o texto do campo");
   ok($('#rapidaProj [data-pj-rapida=""]'), "em Anotação dá para ficar sem projeto");
@@ -113,11 +117,14 @@ try {
   ok(d.querySelectorAll("#tbody tr").length === nTarefas, "em Anotação o Enter não cria tarefa");
   ok($('#tipoRapido [data-tipo="anotacao"]').classList.contains("on"), "chave continua em Anotação depois de salvar");
   $('#tipoRapido [data-tipo="tarefa"]').click();
-  ok(!$('#rapidaProj [data-pj-rapida=""]'), "em Tarefa não tem opção sem projeto");
+  ok($('#rapidaProj [data-pj-rapida=""]'), "em Tarefa também tem a bolinha sem projeto");
+  $('#rapidaProj [data-pj-rapida=""]').click();
   $("#rapidaTexto").value = "Via Enter";
   $("#rapidaTexto").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   await espera(150);
   ok([...d.querySelectorAll('#tbody input[data-f="tarefa"]')].some((x) => x.value === "Via Enter"), "em Tarefa o Enter cria tarefa");
+  const linhaVia = [...d.querySelectorAll("#tbody tr")].find((tr) => tr.querySelector('input[data-f="tarefa"]')?.value === "Via Enter");
+  ok(linhaVia?.querySelector('select[data-f="projeto"]').value === "", "tarefa com a bolinha sem projeto fica sem projeto");
   ok(d.querySelectorAll("#notas .nota").length === 3 && $("#notas .nota textarea").value.startsWith("Primeira"), "anotação rápida vai para a aba, no topo");
   const antes = w.document.querySelectorAll("#tbody tr").length;
   $("#notas [data-virar]").click();

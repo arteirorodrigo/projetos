@@ -19,9 +19,9 @@ const estado = {
   tarefas: [], anotacoes: [], notasOk: true,
   diaSel: null, refSemana: hoje(), refMes: new Date(hoje().getFullYear(), hoje().getMonth(), 1),
   filtroTarefas: { projeto: "", busca: "" }, filtroNotas: { projeto: "", busca: "" },
-  projRapida: localStorage.getItem("agenda.ultimoProjeto") || "MFL",
+  projRapida: localStorage.getItem("agenda.ultimoProjeto") ?? "MFL", // "" = sem projeto
   projNota: null, editando: null,
-  tipoRapido: localStorage.getItem("agenda.tipoRapido") === "anotacao" ? "anotacao" : "tarefa",
+  tipoRapido: "anotacao", // abre sempre em Anotação
 };
 const ativas = () => estado.tarefas.filter((t) => !t.concluida_em);
 const concluidas = () => estado.tarefas.filter((t) => t.concluida_em).sort((a, b) => b.concluida_em.localeCompare(a.concluida_em));
@@ -137,7 +137,7 @@ function renderInicio() {
   $("tipoRapido").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tipo === tipo));
   $("rapida").classList.toggle("modo-nota", tipo === "anotacao");
   $("rapidaTexto").placeholder = tipo === "anotacao" ? "Nova anotação" : "Nova tarefa";
-  $("rapidaProj").innerHTML = tipo === "anotacao" ? pontos(estado.projNota, "data-pj-rapida", true) : pontos(estado.projRapida, "data-pj-rapida");
+  $("rapidaProj").innerHTML = tipo === "anotacao" ? pontos(estado.projNota, "data-pj-rapida", true) : pontos(estado.projRapida, "data-pj-rapida", true);
 
   // lista
   $("lista").innerHTML = grupos(estado.tarefas, h, estado.diaSel).map((g) => {
@@ -311,7 +311,6 @@ document.addEventListener("click", async (e) => {
 
   if (d.tipo) {
     estado.tipoRapido = d.tipo;
-    localStorage.setItem("agenda.tipoRapido", d.tipo);
     renderInicio();
     return $("rapidaTexto").focus();
   }
@@ -415,7 +414,7 @@ $("rapida").addEventListener("submit", async (e) => {
       renderNotas();
       setSync("Anotação salva");
     } else {
-      await criarTarefa({ tarefa: txt, prazo: iso(estado.diaSel ?? hoje()), projeto: estado.projRapida, status: "A fazer", prioridade: "Média", repetir: "Não" });
+      await criarTarefa({ tarefa: txt, prazo: iso(estado.diaSel ?? hoje()), projeto: estado.projRapida || null, status: "A fazer", prioridade: "Média", repetir: "Não" });
     }
     campo.value = ""; // só limpa depois de salvar: se der erro, o texto fica
   } catch { /* salvar() já avisou */ } finally {
