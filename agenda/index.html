@@ -118,6 +118,14 @@
         <input type="search" class="busca" id="buscaNotas" placeholder="Buscar…">
       </div>
       <p class="aviso" id="avisoNotas" hidden>A tabela de anotações ainda não foi criada no Supabase. Veja o passo "Anotações" no README da agenda.</p>
+      <form class="rapida nova-nota" id="novaNota">
+        <span class="mais">+</span>
+        <textarea id="novaNotaTexto" rows="1" placeholder="Nova anotação" aria-label="Nova anotação" enterkeyhint="send"></textarea>
+        <div class="rapida-opcoes">
+          <span class="pontos" id="novaNotaProj"></span>
+          <button class="btn small" type="submit">Adicionar</button>
+        </div>
+      </form>
       <div class="notas" id="notas"></div>
     </section>
 

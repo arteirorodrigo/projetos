@@ -146,6 +146,21 @@ try {
   $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
   ok([...d.querySelectorAll('#tbody input[data-f="tarefa"]')].some((x) => x.value === "Primeira linha"), "virar tarefa cria tarefa com a primeira linha");
   ok(d.querySelectorAll("#notas .nota").length === 3, "anotação continua depois de virar tarefa");
+
+  // campo de nova anotação dentro da aba Anotações
+  d.querySelector('#abas [data-tab="anotacoes"]').click();
+  ok($("#novaNota") && $("#novaNotaTexto").placeholder === "Nova anotação", "aba Anotações tem campo Nova anotação");
+  $('#novaNotaProj [data-pj-novanota="Pessoal"]').click();
+  $("#novaNotaTexto").value = "Feita na aba <b>";
+  $("#novaNotaTexto").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  await espera(150);
+  const primeira = $("#notas .nota");
+  ok(primeira?.querySelector("textarea").value === "Feita na aba <b>" && primeira.querySelector(".nota-topo .pj")?.textContent === "Pessoal", "Enter salva a anotação no topo, com o projeto escolhido");
+  ok($("#novaNotaTexto").value === "", "campo limpa depois de salvar");
+  $("#novaNotaTexto").value = "   ";
+  $("#novaNota").requestSubmit();
+  await espera(100);
+  ok(d.querySelectorAll("#notas .nota").length === 4, "texto vazio não salva");
   // Enter dentro do editor não pode fechar sem salvar
   d.querySelector("#tbody .mais-btn").click();
   $("#edObs").value = "não pode sumir";
@@ -182,6 +197,7 @@ await abrir(g, "../index.html?demo&semanotas#anotacoes");
 const gd = g.contentWindow.document;
 ok(!gd.getElementById("avisoNotas").hidden, "sem tabela: aviso aparece");
 ok(gd.getElementById("tipoRapido").hidden, "sem tabela: chave some e o campo só cria tarefa");
+ok(gd.getElementById("novaNota")?.hidden === true, "sem tabela: campo da aba Anotações some");
 ok(gd.querySelectorAll("#lista .item").length > 0, "sem tabela: tarefas continuam");
 
 const falhas = out.filter((l) => l.startsWith("FAIL")).length;
