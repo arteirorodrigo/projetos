@@ -1,4 +1,4 @@
--- Rode isto uma vez em: Supabase → SQL Editor → New query → Run
+-- Rode em: Supabase → SQL Editor → New query → Run. Pode rodar o arquivo inteiro de novo sem problema.
 
 create table if not exists public.tarefas (
   id            uuid primary key default gen_random_uuid(),
@@ -19,6 +19,11 @@ grant select, insert, update, delete on public.tarefas to authenticated;
 
 -- Cada pessoa só enxerga e altera as próprias tarefas
 alter table public.tarefas enable row level security;
+
+drop policy if exists "ler as próprias"    on public.tarefas;
+drop policy if exists "criar as próprias"  on public.tarefas;
+drop policy if exists "editar as próprias" on public.tarefas;
+drop policy if exists "apagar as próprias" on public.tarefas;
 
 create policy "ler as próprias"     on public.tarefas for select using ((select auth.uid()) = user_id);
 create policy "criar as próprias"   on public.tarefas for insert with check ((select auth.uid()) = user_id);

@@ -55,10 +55,11 @@ kbd { font: 600 11px var(--texto); color: var(--muted); border: 1px solid var(--
 .error { color: var(--red); margin: 0; min-height: 1.2em; font-size: 13px; text-align: center; }
 
 /* ---------- topo e abas ---------- */
-.topo { display: flex; align-items: center; gap: 26px; padding: 16px 28px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(10,10,10,.92); backdrop-filter: blur(10px); z-index: 10; }
-.logo-grande { height: 26px; }
+.topo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 26px; padding: 16px max(28px, calc((100% - 1360px) / 2 + 28px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(10,10,10,.92); backdrop-filter: blur(10px); z-index: 10; }
+.logo-grande { height: 26px; justify-self: start; }
 .logo-pequeno { height: 20px; display: none; }
-.abas { display: flex; gap: 4px; flex: 1; }
+.abas { display: flex; gap: 4px; }
+.topo-dir { justify-self: end; display: flex; align-items: center; gap: 12px; }
 .abas button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; color: var(--muted); cursor: pointer; font-weight: 500; }
 .abas button:hover { color: var(--ink); }
 .abas button.active { background: var(--s2); color: var(--ink); }
@@ -197,7 +198,7 @@ section.active { display: block; }
   .so-pc { display: none !important; }
   .so-cel { display: revert !important; }
   .fab.so-cel { display: block !important; }
-  .topo { padding: 12px 16px; gap: 12px; backdrop-filter: none; background: var(--bg); }
+  .topo { display: flex; padding: 12px 16px; gap: 12px; backdrop-filter: none; background: var(--bg); }
   .logo-grande { display: none; }
   .logo-pequeno { display: block; margin-right: auto; }
   .abas { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(10,10,10,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; z-index: 15; }

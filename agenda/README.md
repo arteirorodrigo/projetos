@@ -36,12 +36,13 @@ Agenda pessoal com a identidade r.arteiro: tarefas, calendário e anotações. O
 
 ## Anotações (passo único, dez/2026)
 A aba Anotações precisa de uma tabela nova. Uma vez só:
-1. Abra `supabase.sql` e copie **somente** o trecho que começa em "Anotações (adicionado em dez/2026)" até o fim.
+1. Abra `supabase.sql` e copie o arquivo inteiro (pode rodar de novo: o que já existe não é afetado).
 2. No Supabase: **SQL Editor → New query**, cole e clique em **Run**.
 3. Recarregue a agenda. Enquanto isso não for feito, a aba mostra um aviso e o resto funciona normal.
 
 ## Como funciona
 - **Início**: a semana (com as tarefas de cada dia), o mês pequeno ao lado e a lista: atrasadas, hoje, resto da semana, próximos dias e sem prazo. Clique num dia para ver só ele; clique de novo para voltar.
+- **Nova tarefa**: sempre pela criação rápida.
 - **Criação rápida**: no Início, escreva o título e aperte Enter. Vai para o dia selecionado (ou hoje), com o projeto das bolinhas. Tecla **N** leva direto para o campo; no celular, use o botão vermelho **+**.
 - **Bolinha ○** conclui a tarefa; ela vai para **Concluídas** (onde dá para desfazer).
 - **Tarefas**: tabela para editar tudo na própria linha. O **⋯** abre todos os campos (Repetir, Observações, Excluir). No celular, toque na tarefa.

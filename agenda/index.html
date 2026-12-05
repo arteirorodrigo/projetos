@@ -38,9 +38,10 @@
       <button data-tab="anotacoes"><i class="ic ic-anotacoes"></i>Anotações</button>
       <button data-tab="concluidas"><i class="ic ic-concluidas"></i>Concluídas</button>
     </nav>
-    <span class="sync" id="sync"></span>
-    <button class="btn primary so-pc" data-acao="nova">+ Nova tarefa</button>
-    <button class="btn ghost small" id="logout">Sair</button>
+    <div class="topo-dir">
+      <span class="sync" id="sync"></span>
+      <button class="btn ghost small" id="logout">Sair</button>
+    </div>
   </header>
 
   <main>
@@ -136,7 +137,7 @@
   <form method="dialog" id="editorForm">
     <div class="editor-topo">
       <h2>Editar tarefa</h2>
-      <button class="arw" value="fechar" aria-label="Fechar">×</button>
+      <button type="button" class="arw" data-acao="ed-fechar" aria-label="Fechar">×</button>
     </div>
     <label class="campo">Tarefa <textarea id="edTarefa" rows="2"></textarea></label>
     <div class="campo">Projeto <span class="seg" id="edProjeto"></span></div>

@@ -62,7 +62,7 @@ async function carregar() {
     if (!["PGRST205", "42P01"].includes(e.code)) console.warn("Anotações:", e.message);
   }
   setSync("");
-  renderTudo();
+  renderTudo({ preservarFoco: true });
 }
 
 async function mudarTarefa(id, mudancas) {
@@ -217,7 +217,14 @@ function renderNotas() {
     </div>`).join("") || `<p class="vazio">${estado.anotacoes.length ? "Nenhuma anotação encontrada." : "Nenhuma anotação ainda. Use o campo \"Anotação rápida\" no Início."}</p>`;
 }
 
-function renderTudo() { renderInicio(); renderTarefas(); renderConcluidas(); renderNotas(); }
+// Ao recarregar (voltar para o app, erro ao salvar), não redesenha a parte onde você está digitando
+function renderTudo({ preservarFoco = false } = {}) {
+  const foco = preservarFoco ? document.activeElement : null;
+  renderInicio();
+  if (!foco?.closest?.("#tbody")) renderTarefas();
+  renderConcluidas();
+  if (!foco?.closest?.("#notas")) renderNotas();
+}
 
 /* ---------------- editor ---------------- */
 
@@ -346,14 +353,7 @@ document.addEventListener("click", async (e) => {
     case "limpar-dia": estado.diaSel = null; return renderInicio();
     case "abrir-mes": return $("mini").classList.toggle("aberto");
     case "fab": trocarAba("inicio"); return $("rapidaTexto").focus();
-    case "nova": {
-      trocarAba("tarefas");
-      estado.filtroTarefas = { projeto: "", busca: "" };
-      $("buscaTarefas").value = "";
-      await criarTarefa({});
-      const inputs = document.querySelectorAll('#tbody input[data-f="tarefa"]');
-      return inputs[inputs.length - 1]?.focus();
-    }
+    case "ed-fechar": return $("editor").close();
     case "ed-salvar": {
       const id = estado.editando;
       $("editor").close();
@@ -410,6 +410,9 @@ document.addEventListener("keydown", (e) => {
     $("rapidaTexto").focus();
   }
 });
+
+// Enter num campo do editor não fecha a janela sem salvar
+$("editorForm").addEventListener("submit", (e) => e.preventDefault());
 
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();

@@ -93,6 +93,34 @@ try {
   $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
   ok([...d.querySelectorAll('#tbody input[data-f="tarefa"]')].some((x) => x.value === "Primeira linha"), "virar tarefa cria tarefa com a primeira linha");
   ok(d.querySelectorAll("#notas .nota").length === 3, "anotação continua depois de virar tarefa");
+  // Enter dentro do editor não pode fechar sem salvar
+  d.querySelector("#tbody .mais-btn").click();
+  $("#edObs").value = "não pode sumir";
+  $("#editorForm").requestSubmit();
+  await espera(50);
+  ok($("#editor").open && $("#edObs").value === "não pode sumir", "Enter no editor não fecha sem salvar");
+  $('[data-acao="ed-fechar"]')?.click();
+  await espera(50);
+  ok(!$("#editor").open, "× fecha o editor");
+
+  // recarregar não apaga o que começou a ser digitado durante o carregamento
+  d.querySelector('[data-tab="anotacoes"]').click();
+  d.activeElement?.blur();
+  d.dispatchEvent(new w.Event("visibilitychange"));
+  const ta = $("#notas .nota textarea");
+  ta.focus();
+  ta.value = "digitando durante o carregamento";
+  await espera(300);
+  ok(d.activeElement?.value === "digitando durante o carregamento", "recarregar não apaga anotação sendo digitada");
+  d.querySelector('[data-tab="tarefas"]').click();
+  d.activeElement?.blur();
+  d.dispatchEvent(new w.Event("visibilitychange"));
+  const inp = $('#tbody input[data-f="tarefa"]');
+  inp.focus();
+  inp.value = "título em edição";
+  await espera(300);
+  ok(d.activeElement?.value === "título em edição", "recarregar não apaga título sendo digitado na tabela");
+  d.activeElement?.blur();
 } catch (e) { ok(false, "erro: " + e.message); }
 
 // tabela de anotações inexistente
