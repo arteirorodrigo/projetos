@@ -21,6 +21,7 @@ const estado = {
   filtroTarefas: { projeto: "", busca: "" }, filtroNotas: { projeto: "", busca: "" },
   projRapida: localStorage.getItem("agenda.ultimoProjeto") ?? "MFL", // "" = sem projeto
   projNota: null, projNovaNota: null, editando: null,
+  projNovaTarefa: localStorage.getItem("agenda.ultimoProjeto") ?? "MFL",
   tipoRapido: "anotacao", // abre sempre em Anotação
 };
 const ativas = () => estado.tarefas.filter((t) => !t.concluida_em);
@@ -171,6 +172,7 @@ function metaCel(t) {
 
 function renderTarefas() {
   $("seed").hidden = estado.tarefas.length > 0;
+  $("novaTarefaProj").innerHTML = pontos(estado.projNovaTarefa, "data-pj-novatarefa", true);
   $("filtrosTarefas").innerHTML = chips(estado.filtroTarefas, ativas(), "data-filtro-t");
   const h = hoje();
   const lista = filtrar(ativas(), estado.filtroTarefas);
@@ -318,6 +320,11 @@ document.addEventListener("click", async (e) => {
     renderInicio();
     return $("rapidaTexto").focus();
   }
+  if (d.pjNovatarefa !== undefined) {
+    estado.projNovaTarefa = d.pjNovatarefa;
+    renderTarefas();
+    return $("novaTarefaTexto").focus();
+  }
   if (d.pjNovanota !== undefined) {
     estado.projNovaNota = d.pjNovanota || null;
     renderNotas();
@@ -414,6 +421,23 @@ async function salvarNota(texto, projeto) {
   setSync("Anotação salva");
 }
 
+// Campo da aba Tarefas (a data começa em hoje e fica como você deixar)
+$("novaTarefaPrazo").value = iso(hoje());
+let salvandoTarefa = false;
+$("novaTarefa").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const campo = $("novaTarefaTexto");
+  const txt = campo.value.trim();
+  if (!txt || salvandoTarefa) return;
+  salvandoTarefa = true;
+  try {
+    await criarTarefa({ tarefa: txt, prazo: $("novaTarefaPrazo").value || null, projeto: estado.projNovaTarefa || null, status: "A fazer", prioridade: "Média", repetir: "Não" });
+    campo.value = "";
+  } catch { /* salvar() já avisou */ } finally {
+    salvandoTarefa = false;
+  }
+});
+
 // Campo da aba Anotações
 let salvandoNota = false;
 $("novaNota").addEventListener("submit", async (e) => {
@@ -455,6 +479,10 @@ document.addEventListener("keydown", (e) => {
   if (e.target.id === "rapidaTexto" && e.key === "Enter" && !(e.shiftKey && tipoAtual() === "anotacao")) {
     e.preventDefault(); // Enter salva; Shift+Enter pula linha só em Anotação
     return $("rapida").requestSubmit();
+  }
+  if (e.target.id === "novaTarefaTexto" && e.key === "Enter") {
+    e.preventDefault();
+    return $("novaTarefa").requestSubmit();
   }
   if (e.target.id === "novaNotaTexto" && e.key === "Enter" && !e.shiftKey) {
     e.preventDefault(); // Enter salva; Shift+Enter pula linha

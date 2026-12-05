@@ -104,6 +104,15 @@
         <input type="search" class="busca" id="buscaTarefas" placeholder="Buscar…">
         <button class="btn" id="seed" hidden>Importar tarefas da planilha</button>
       </div>
+      <form class="rapida nova-tarefa" id="novaTarefa">
+        <span class="mais">+</span>
+        <input type="text" id="novaTarefaTexto" placeholder="Nova tarefa" aria-label="Nova tarefa" autocomplete="off" enterkeyhint="done">
+        <div class="rapida-opcoes">
+          <input type="date" id="novaTarefaPrazo" class="prazo-novo" aria-label="Prazo">
+          <span class="pontos" id="novaTarefaProj"></span>
+          <button class="btn small" type="submit">Adicionar</button>
+        </div>
+      </form>
       <table class="tabela" id="tabelaTarefas">
         <thead><tr><th></th><th>Tarefa</th><th>Projeto</th><th>Status</th><th>Prazo</th><th>Prioridade</th><th></th></tr></thead>
         <tbody id="tbody"></tbody>

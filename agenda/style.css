@@ -122,6 +122,12 @@ section.active { display: block; }
 .rapida textarea { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 0; color: var(--ink); resize: none; field-sizing: content; min-height: 0; max-height: 180px; line-height: 20px; }
 .rapida textarea:focus { outline: none; }
 .rapida textarea::placeholder { color: #6a6a6a; }
+.rapida input[type=text] { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 0; color: var(--ink); line-height: 20px; }
+.rapida input[type=text]:focus { outline: none; }
+.rapida input[type=text]::placeholder { color: #6a6a6a; }
+.prazo-novo { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; color: var(--ink); color-scheme: dark; font-size: 13px; }
+.prazo-novo:focus { outline: none; border-color: #444; }
+.nova-tarefa, .nova-nota { margin-bottom: 18px; }
 .rapida-opcoes { display: flex; align-items: center; gap: 12px; flex: none; height: 40px; }
 .tipo { display: inline-grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
 .tipo button { border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; cursor: pointer; }
@@ -238,7 +244,7 @@ section.active { display: block; }
   .faixa .cont { width: 5px; height: 5px; border-radius: 50%; background: #bbb; }
   .faixa .dia.hoje .cont { background: #fff; }
   .rapida { margin-bottom: 18px; flex-wrap: wrap; gap: 4px 12px; padding: 4px 12px 10px; }
-  .rapida textarea { flex-basis: calc(100% - 30px); }
+  .rapida textarea, .rapida input[type=text] { flex-basis: calc(100% - 30px); }
   .rapida-opcoes { width: 100%; justify-content: space-between; height: auto; }
 
   .barra .busca { width: 100%; margin-left: 0; order: 3; }

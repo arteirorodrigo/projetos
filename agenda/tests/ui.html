@@ -114,6 +114,21 @@ try {
   $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
   ok(d.querySelectorAll("#tbody tr").length === 1, "busca sem acento acha Brinquelândia");
 
+  // campo Nova tarefa dentro da aba Tarefas
+  $("#buscaTarefas").value = "";
+  $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
+  const hoje2 = new Date();
+  const isoHoje = `${hoje2.getFullYear()}-${String(hoje2.getMonth() + 1).padStart(2, "0")}-${String(hoje2.getDate()).padStart(2, "0")}`;
+  ok($("#novaTarefa") && $("#novaTarefaTexto").placeholder === "Nova tarefa" && $("#novaTarefaPrazo").value === isoHoje, "aba Tarefas tem campo Nova tarefa com data de hoje");
+  $('#novaTarefaProj [data-pj-novatarefa="RioHosting"]').click();
+  $("#novaTarefaPrazo").value = "2027-01-20";
+  $("#novaTarefaTexto").value = "Criada na aba";
+  $("#novaTarefaTexto").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  await espera(150);
+  const linhaNova = [...d.querySelectorAll("#tbody tr")].find((tr) => tr.querySelector('input[data-f="tarefa"]')?.value === "Criada na aba");
+  ok(linhaNova && linhaNova.querySelector('select[data-f="projeto"]').value === "RioHosting" && linhaNova.querySelector('input[data-f="prazo"]').value === "2027-01-20", "Enter cria a tarefa com projeto e data escolhidos");
+  ok($("#novaTarefaTexto").value === "", "campo limpa depois de criar");
+
   // anotações pelo mesmo campo, com a chave
   $("#buscaTarefas").value = "";
   $("#buscaTarefas").dispatchEvent(new w.Event("input", { bubbles: true }));
