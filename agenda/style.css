@@ -149,10 +149,10 @@ section.active { display: block; }
 /* ---------- barra das abas de lista ---------- */
 .barra { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
 .barra .titulo { margin-right: 12px; }
-.filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
 .filtros button { padding: 6px 13px; border-radius: 999px; background: var(--s1); color: var(--ink2); font-size: 13px; border: 1px solid var(--line); cursor: pointer; }
 .filtros button.on { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
-.busca { margin-left: auto; padding: 7px 14px; border-radius: 999px; background: var(--s1); border: 1px solid var(--line); width: 220px; color: var(--ink); }
+.busca { padding: 7px 14px; border-radius: 999px; background: var(--s1); border: 1px solid var(--line); width: 220px; color: var(--ink); }
 .busca:focus { outline: none; border-color: #444; }
 
 /* ---------- tabela enxuta ---------- */
@@ -247,7 +247,8 @@ section.active { display: block; }
   .rapida textarea, .rapida input[type=text] { flex-basis: calc(100% - 30px); }
   .rapida-opcoes { width: 100%; justify-content: space-between; height: auto; }
 
-  .barra .busca { width: 100%; margin-left: 0; order: 3; }
+  .barra .busca { width: 100%; order: 3; }
+  .barra .filtros { margin-left: 0; }
   .tabela thead { display: none; }
   .tabela, .tabela tbody { display: block; }
   .tabela tr { display: flex; align-items: center; gap: 12px; background: var(--s1); border-radius: var(--raio); padding: 11px 14px; margin-bottom: 6px; cursor: pointer; }
