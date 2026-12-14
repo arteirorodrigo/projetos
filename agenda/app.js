@@ -1,7 +1,7 @@
-import { PROJETOS, PROJETO_CLIENTES, STATUS, PRIORIDADES, REPETIR, DIAS, parse, iso, fmt, esc, rotulo, doDia, atrasada, semana, mes, grupos, filtrar } from "./logic.js";
+import { PROJETOS, PROJETO_CLIENTES, STATUS, PRIORIDADES, REPETIR, DIAS, parse, iso, fmt, esc, rotulo, doDia, atrasada, semana, mes, grupos, filtrar } from "./logic.js?v=20261214b";
 
 // ?demo usa dados de exemplo em memória (para conferir telas sem login)
-const db = await import(new URLSearchParams(location.search).has("demo") ? "./db-demo.js" : "./db.js");
+const db = await import(new URLSearchParams(location.search).has("demo") ? "./db-demo.js?v=20261214b" : "./db.js?v=20261214b");
 
 // Tarefas da planilha original, para o botão "Importar"
 const SEED = [

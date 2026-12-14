@@ -1,6 +1,6 @@
 // Modo demonstração (index.html?demo): dados de exemplo em memória, sem login.
 // Mesmas funções de db.js. Com ?demo&semanotas (ou &semclientes) finge que a tabela de anotações (ou de clientes) não existe.
-import { iso } from "./logic.js";
+import { iso } from "./logic.js?v=20261214b";
 
 const busca = new URLSearchParams(globalThis.location?.search ?? "");
 const semAnotacoes = busca.has("semanotas");

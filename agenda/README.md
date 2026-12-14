@@ -58,6 +58,7 @@ O menu ☰ → **Clientes** precisa de uma tabela nova (e de uma coluna nova nas
 - Endereço com `#tarefas`, `#anotacoes`, `#clientes` ou `#concluidas` abre direto naquela aba.
 
 ## Para conferir mudanças (desenvolvimento)
+- **Versão dos arquivos:** o GitHub Pages guarda cada arquivo por 10 minutos no navegador. Para a página e o código chegarem juntos, `index.html`, `app.js`, `db.js` e `db-demo.js` pedem os arquivos com `?v=AAAAMMDD` + letra. A cada publicação, troque esse texto em todos eles (o mesmo valor).
 - `index.html?demo` abre com dados de exemplo, sem login e sem tocar no Supabase (`?demo&semanotas` e `?demo&semclientes` simulam as tabelas de anotações e de clientes ainda não criadas).
 - Testes da lógica: `node --test agenda/tests/` (na pasta Projetos).
 - Testes de clique: sirva a pasta `agenda` num servidor local e abra `/tests/ui.html`; deve terminar em "TUDO OK".

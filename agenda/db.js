@@ -1,6 +1,6 @@
 // Acesso ao Supabase. db-demo.js tem as mesmas funções, com dados de exemplo.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_DOMAIN } from "./config.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_DOMAIN } from "./config.js?v=20261214b";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
