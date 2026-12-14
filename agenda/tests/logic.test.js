@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { doDia, atrasada, semana, mes, grupos, filtrar, esc, iso, fmt, PROJETOS, REPETIR } from "../logic.js";
+import { doDia, atrasada, semana, mes, grupos, filtrar, esc, iso, fmt, rotulo, PROJETOS, PROJETO_CLIENTES, REPETIR } from "../logic.js";
 
 const HOJE = new Date(2026, 11, 5); // sáb 05/12/2026
 const t = (o) => ({ id: Math.random().toString(36).slice(2), projeto: "MFL", tarefa: "x", status: "A fazer", prazo: null, repetir: "Não", prioridade: "Média", obs: "", concluida_em: null, ...o });
@@ -126,4 +126,18 @@ test("esc e fmt", () => {
   assert.equal(esc(null), "");
   assert.equal(fmt("2026-12-09"), "09/12");
   assert.equal(fmt(null), "");
+});
+
+test("clientes ficam dentro do MFL: rótulo MFL · cliente", () => {
+  assert.equal(PROJETO_CLIENTES, "MFL");
+  assert.equal(rotulo("MFL", "Suri"), "MFL · Suri");
+  assert.equal(rotulo("MFL", null), "MFL");
+  assert.equal(rotulo("RioHosting", "Suri"), "RioHosting", "cliente só vale no MFL");
+  assert.equal(rotulo(null, "Suri"), "");
+});
+
+test("filtrar: MFL inclui as tarefas de cliente e a busca acha pelo cliente", () => {
+  const l = [t({ tarefa: "Post", cliente: "Brinquelândia" }), t({ tarefa: "Outra" }), t({ projeto: "Pessoal", tarefa: "Casa" })];
+  assert.equal(filtrar(l, { projeto: "MFL" }).length, 2);
+  assert.deepEqual(filtrar(l, { busca: "brinquelandia" }).map((x) => x.tarefa), ["Post"]);
 });

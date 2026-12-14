@@ -40,18 +40,25 @@ A aba Anotações precisa de uma tabela nova. Uma vez só:
 2. No Supabase: **SQL Editor → New query**, cole e clique em **Run**.
 3. Recarregue a agenda. Enquanto isso não for feito, a aba mostra um aviso e o resto funciona normal.
 
+## Clientes (passo único, dez/2026)
+O menu ☰ → **Clientes** precisa de uma tabela nova (e de uma coluna nova nas tarefas). Uma vez só:
+1. Abra `supabase.sql` e copie o arquivo inteiro (pode rodar de novo: o que já existe não é afetado).
+2. No Supabase: **SQL Editor → New query**, cole e clique em **Run**.
+3. Recarregue a agenda. Enquanto isso não for feito, a página Clientes mostra um aviso e o resto funciona normal.
+
 ## Como funciona
 - **Início**: a semana (com as tarefas de cada dia), o mês pequeno ao lado e a lista: atrasadas, hoje, resto da semana, próximos dias e sem prazo. Clique num dia para ver só ele; clique de novo para voltar.
 - **Campo do topo (tarefa ou anotação)**: no Início, escolha na chave **Tarefa** ou **Anotação**, escreva e aperte Enter. Tarefa vai para o dia selecionado (ou hoje) com o projeto das bolinhas; anotação vai para a aba Anotações (Shift+Enter pula linha). A bolinha tracejada deixa sem projeto. A chave abre sempre em Anotação. Tecla **N** leva direto para o campo; no celular, use o botão vermelho **+**.
 - **Bolinha ○** conclui a tarefa; ela vai para **Concluídas** (no menu ☰, onde dá para desfazer).
 - **Tarefas**: campo "Nova tarefa" no topo (com data e projeto; Enter ou Adicionar) e tabela para editar tudo na própria linha. O **⋯** abre todos os campos (Repetir, Observações, Excluir). No celular, toque na tarefa.
 - **Anotações**: na aba, adicione pelo campo "Nova anotação" (Enter salva, Shift+Enter pula linha), edite o texto, escolha o projeto, transforme em tarefa ou exclua.
+- **Clientes** (menu ☰): cadastre, renomeie (as tarefas acompanham o nome novo) ou exclua (as tarefas ficam no MFL, sem cliente). O botão com o número de tarefas abre a aba Tarefas filtrada pelo cliente. Ao escolher a bolinha MFL numa tarefa nova, aparece a escolha do cliente; no editor (⋯) aparece o campo Cliente, e na tabela o projeto vira "MFL · Suri". No calendário a tarefa aparece como MFL (verde), e o filtro MFL mostra todas elas.
 - **Tema claro ou escuro**: no menu ☰. A agenda lembra a escolha em cada aparelho.
 - Tudo é salvo na hora. Quando você volta para a aba, ela busca o que mudou nos outros aparelhos.
-- Endereço com `#tarefas`, `#anotacoes` ou `#concluidas` abre direto naquela aba.
+- Endereço com `#tarefas`, `#anotacoes`, `#clientes` ou `#concluidas` abre direto naquela aba.
 
 ## Para conferir mudanças (desenvolvimento)
-- `index.html?demo` abre com dados de exemplo, sem login e sem tocar no Supabase (`?demo&semanotas` simula a tabela de anotações ainda não criada).
+- `index.html?demo` abre com dados de exemplo, sem login e sem tocar no Supabase (`?demo&semanotas` e `?demo&semclientes` simulam as tabelas de anotações e de clientes ainda não criadas).
 - Testes da lógica: `node --test agenda/tests/` (na pasta Projetos).
 - Testes de clique: sirva a pasta `agenda` num servidor local e abra `/tests/ui.html`; deve terminar em "TUDO OK".
 

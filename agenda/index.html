@@ -46,6 +46,7 @@
       <div class="menu-wrap">
         <button class="arw menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i></i><i></i><i></i></button>
         <div class="menu" id="menu" role="menu" hidden>
+          <button data-tab="clientes" role="menuitem">Clientes</button>
           <button data-tab="concluidas" role="menuitem">Concluídas</button>
           <button id="temaBtn" role="menuitem">Tema claro</button>
           <hr>
@@ -76,6 +77,7 @@
             <span class="mais">+</span>
             <textarea id="rapidaTexto" rows="1" placeholder="Nova tarefa" aria-label="Nova tarefa ou anotação" autocomplete="off" enterkeyhint="send"></textarea>
             <div class="rapida-opcoes">
+              <select class="cli-sel" id="rapidaCli" aria-label="Cliente do MFL" hidden></select>
               <span class="tipo" id="tipoRapido" role="group" aria-label="Tipo">
                 <button type="button" data-tipo="tarefa" class="on">Tarefa</button>
                 <button type="button" data-tipo="anotacao">Anotação</button>
@@ -113,6 +115,7 @@
         <span class="mais">+</span>
         <input type="text" id="novaTarefaTexto" placeholder="Nova tarefa" aria-label="Nova tarefa" autocomplete="off" enterkeyhint="done">
         <div class="rapida-opcoes">
+          <select class="cli-sel" id="novaTarefaCli" aria-label="Cliente do MFL" hidden></select>
           <input type="date" id="novaTarefaPrazo" class="prazo-novo" aria-label="Prazo">
           <span class="pontos" id="novaTarefaProj"></span>
           <button class="btn small" type="submit">Adicionar</button>
@@ -143,6 +146,23 @@
       <div class="notas" id="notas"></div>
     </section>
 
+    <!-- ============ CLIENTES ============ -->
+    <section id="clientes">
+      <div class="barra">
+        <h1 class="titulo">Clientes<span>.</span></h1>
+        <p class="sub barra-sub">Tarefas de cliente aparecem como MFL no calendário.</p>
+      </div>
+      <p class="aviso" id="avisoClientes" hidden>A tabela de clientes ainda não foi criada no Supabase. Veja o passo "Clientes" no README da agenda.</p>
+      <form class="rapida novo-cliente" id="novoCliente">
+        <span class="mais">+</span>
+        <input type="text" id="novoClienteNome" placeholder="Novo cliente" aria-label="Novo cliente" autocomplete="off" enterkeyhint="done">
+        <div class="rapida-opcoes">
+          <button class="btn small" type="submit">Adicionar</button>
+        </div>
+      </form>
+      <div class="clientes" id="listaClientes"></div>
+    </section>
+
     <!-- ============ CONCLUÍDAS ============ -->
     <section id="concluidas">
       <div class="barra">
@@ -166,6 +186,7 @@
     </div>
     <label class="campo">Tarefa <textarea id="edTarefa" rows="2"></textarea></label>
     <div class="campo">Projeto <span class="seg" id="edProjeto"></span></div>
+    <div class="campo" id="edClienteCampo" hidden>Cliente <span class="seg" id="edCliente"></span></div>
     <div class="campo">Status <span class="seg" id="edStatus"></span></div>
     <label class="campo">Prazo <input type="date" id="edPrazo"></label>
     <div class="campo">Repetir <span class="seg" id="edRepetir"></span></div>

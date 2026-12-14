@@ -307,6 +307,22 @@ section.active { display: block; }
 .nota:first-child .pontos button.nenhum { border-color: var(--inv-muted); }
 .notas > .vazio { grid-column: 1 / -1; padding: 10px 0; }
 
+/* ---------- clientes (dentro do MFL) ---------- */
+.barra-sub { margin: 0; flex-basis: 100%; order: 2; }
+.novo-cliente { margin-bottom: 22px; max-width: 720px; }
+.clientes { background: var(--s1); border-radius: var(--raio); max-width: 720px; }
+.cliente { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 16px; border-top: 1px solid var(--line); }
+.cliente:first-child { border-top: 0; }
+.cliente input { flex: 1; min-width: 0; border: 1px solid transparent; background: transparent; padding: 7px 8px; border-radius: var(--raio-p); color: var(--ink); font-size: 15px; font-weight: 500; }
+.cliente input:hover { border-color: var(--line); }
+.cliente input:focus { outline: none; border-color: var(--line-forte); background: var(--bg); }
+.cliente .pilula { flex: none; }
+.clientes > .vazio { padding: 16px; }
+/* escolha do cliente ao lado das bolinhas (só com MFL) */
+.cli-sel { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; color: var(--ink); font-size: 13px; max-width: 170px; cursor: pointer; }
+.cli-sel:focus { outline: none; border-color: var(--line-forte); }
+.cli-sel option { background: var(--s1); color: var(--ink); }
+
 /* ---------- editor (diálogo) ---------- */
 .editor { background: var(--s1); color: var(--ink); border: 1px solid var(--line-forte); border-radius: var(--raio); padding: 0; width: min(480px, calc(100vw - 32px)); box-shadow: 0 24px 60px var(--sombra); }
 .editor::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
@@ -396,6 +412,11 @@ section.active { display: block; }
   .tabela.leitura td:last-child { display: block; width: auto; flex: none; }
   .tabela.leitura tr { align-items: center; }
   .linha-vazia td { display: block !important; width: 100%; }
+
+  .cliente { padding: 8px 10px 8px 14px; gap: 8px; }
+  .cliente .pilula { padding: 5px 10px; font-size: 12px; }
+  .rapida-opcoes:has(.cli-sel:not([hidden])) { flex-wrap: wrap; row-gap: 10px; }
+  .cli-sel { order: 9; flex-basis: 100%; max-width: none; padding: 8px 12px; }
 
   .notas { grid-template-columns: minmax(0, 1fr); }
   .nota:first-child { grid-column: auto; }

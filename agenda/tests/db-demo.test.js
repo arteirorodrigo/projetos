@@ -30,3 +30,11 @@ test("demo: já começa logado", async () => {
   const logado = await new Promise((r) => db.aoMudarSessao(r));
   assert.equal(logado, true);
 });
+
+test("demo: vem com clientes e cria cliente novo", async () => {
+  const antes = await db.listar("clientes");
+  assert.ok(antes.some((c) => c.nome === "Suri"));
+  const novo = await db.inserir("clientes", { nome: "Teste" });
+  assert.equal(novo.nome, "Teste");
+  assert.equal((await db.listar("clientes")).length, antes.length + 1);
+});

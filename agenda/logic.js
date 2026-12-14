@@ -4,6 +4,9 @@ export const PROJETOS = { RioHosting: "#4C8DFF", MFL: "#2FBF71", Pessoal: "#8A8A
 export const STATUS = ["A fazer", "Agendada", "Fazendo", "Feito"];
 export const PRIORIDADES = ["Alta", "Média", "Baixa"];
 export const REPETIR = ["Não", "Semanal", "Mensal"];
+// Clientes ficam dentro do MFL: no calendário a tarefa aparece na cor do MFL
+export const PROJETO_CLIENTES = "MFL";
+export const rotulo = (projeto, cliente) => (projeto && cliente && projeto === PROJETO_CLIENTES ? `${projeto} · ${cliente}` : projeto || "");
 export const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const DIAS_LONGOS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
@@ -85,5 +88,5 @@ export function filtrar(lista, { projeto, busca } = {}) {
   const q = norm(busca).trim();
   return lista.filter((x) =>
     (!projeto || x.projeto === projeto) &&
-    (!q || norm(`${x.tarefa ?? ""} ${x.texto ?? ""} ${x.obs ?? ""}`).includes(q)));
+    (!q || norm(`${x.tarefa ?? ""} ${x.texto ?? ""} ${x.obs ?? ""} ${x.cliente ?? ""}`).includes(q)));
 }

@@ -218,6 +218,91 @@ try {
   await espera(300);
   ok(d.activeElement?.value === "título em edição", "recarregar não apaga título sendo digitado na tabela");
   d.activeElement?.blur();
+
+  // clientes: menu, cadastro, escolha com a bolinha MFL, aparecem como MFL no calendário
+  $("#menuBtn").click();
+  $('#menu [data-tab="clientes"]').click();
+  ok($("#clientes").classList.contains("active") && $("#menu").hidden, "Clientes do menu abre a página");
+  const nCli = d.querySelectorAll("#listaClientes .cliente").length;
+  $("#novoClienteNome").value = "  Loja   Nova ";
+  $("#novoCliente").requestSubmit();
+  await espera(150);
+  const nomes = [...d.querySelectorAll("#listaClientes [data-cli-nome]")].map((x) => x.value);
+  ok(nomes.length === nCli + 1 && nomes.includes("Loja Nova"), "novo cliente entra na lista, sem espaços sobrando");
+  ok(nomes.join() === [...nomes].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" })).join(), "lista em ordem alfabética");
+  const alerta = w.alert; let avisou = "";
+  w.alert = (m) => { avisou = m; };
+  $("#novoClienteNome").value = "loja nova";
+  $("#novoCliente").requestSubmit();
+  await espera(100);
+  w.alert = alerta;
+  ok(avisou.includes("Já existe") && d.querySelectorAll("#listaClientes .cliente").length === nCli + 1, "não cadastra o mesmo nome duas vezes");
+
+  d.querySelector('#abas [data-tab="inicio"]').click();
+  $('#tipoRapido [data-tipo="tarefa"]').click();
+  $('#rapidaProj [data-pj-rapida="RioHosting"]').click();
+  ok($("#rapidaCli").hidden, "escolha de cliente some fora do MFL");
+  $('#rapidaProj [data-pj-rapida="MFL"]').click();
+  ok(!$("#rapidaCli").hidden && [...$("#rapidaCli").options].some((o) => o.value === "Loja Nova"), "com MFL aparece a escolha de cliente");
+  $("#rapidaCli").value = "Loja Nova";
+  $("#rapidaCli").dispatchEvent(new w.Event("change", { bubbles: true }));
+  $("#rapidaTexto").value = "Post da Loja Nova";
+  $("#rapida").requestSubmit();
+  await espera(150);
+  const itemCli = [...d.querySelectorAll("#lista .item")].find((x) => x.querySelector(".t div").textContent === "Post da Loja Nova");
+  ok(itemCli?.querySelector(".pj")?.textContent === "MFL · Loja Nova", "tarefa de cliente mostra MFL · cliente");
+  const evCli = [...d.querySelectorAll("#faixa .ev")].find((x) => x.textContent === "Post da Loja Nova");
+  ok(!evCli || evCli.style.getPropertyValue("--pc").trim() === "#2FBF71", "no calendário fica na cor do MFL");
+  const dotsHoje = d.querySelector("#miniGrade button.hoje .dots");
+  ok([...dotsHoje.querySelectorAll("i")].some((i) => i.style.getPropertyValue("--pc").trim() === "#2FBF71"), "mês pequeno marca o dia com a cor do MFL");
+
+  // filtro MFL inclui o cliente; tabela mostra MFL · cliente no projeto
+  d.querySelector('#abas [data-tab="tarefas"]').click();
+  d.querySelector('[data-filtro-t="MFL"]').click();
+  const linhaCli = [...d.querySelectorAll("#tbody tr")].find((tr) => tr.querySelector('input[data-f="tarefa"]')?.value === "Post da Loja Nova");
+  const selPj = linhaCli?.querySelector('select[data-f="projeto"]');
+  ok(selPj && selPj.selectedOptions[0].textContent === "MFL · Loja Nova", "filtro MFL inclui a tarefa e a tabela mostra MFL · Loja Nova");
+  const opSuri = [...selPj.options].find((o) => o.dataset.cli === "Suri");
+  selPj.value = "MFL"; opSuri.selected = true;
+  selPj.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await espera(150);
+  const linhaSuri = [...d.querySelectorAll("#tbody tr")].find((tr) => tr.querySelector('input[data-f="tarefa"]')?.value === "Post da Loja Nova");
+  ok(linhaSuri.querySelector('select[data-f="projeto"]').selectedOptions[0].textContent === "MFL · Suri", "trocar o cliente pela tabela");
+
+  // editor: campo Cliente só com MFL
+  linhaSuri.querySelector(".mais-btn").click();
+  ok(!$("#edClienteCampo").hidden && $("#edCliente button.on")?.dataset.v === "Suri", "editor mostra o cliente da tarefa");
+  $('#edProjeto [data-v="Pessoal"]').click();
+  ok($("#edClienteCampo").hidden, "editor esconde Cliente fora do MFL");
+  $('#edProjeto [data-v="MFL"]').click();
+  $('#edCliente [data-v="Loja Nova"]').click();
+  $('[data-acao="ed-salvar"]').click();
+  await espera(150);
+  const linhaEd = [...d.querySelectorAll("#tbody tr")].find((tr) => tr.querySelector('input[data-f="tarefa"]')?.value === "Post da Loja Nova");
+  ok(linhaEd.querySelector('select[data-f="projeto"]').selectedOptions[0].textContent === "MFL · Loja Nova", "editor grava o cliente");
+  d.querySelector('[data-filtro-t=""]').click();
+
+  // renomear e excluir
+  $("#menuBtn").click();
+  $('#menu [data-tab="clientes"]').click();
+  const inpCli = [...d.querySelectorAll("#listaClientes [data-cli-nome]")].find((x) => x.value === "Loja Nova");
+  ok(inpCli.closest(".cliente").querySelector(".pilula").textContent === "1 tarefa", "lista mostra quantas tarefas abertas o cliente tem");
+  inpCli.value = "Loja Renomeada";
+  inpCli.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await espera(150);
+  d.querySelector('#abas [data-tab="inicio"]').click();
+  ok([...d.querySelectorAll("#lista .pj")].some((x) => x.textContent === "MFL · Loja Renomeada"), "renomear o cliente muda as tarefas dele");
+  $("#menuBtn").click();
+  $('#menu [data-tab="clientes"]').click();
+  const conf = w.confirm; let pergunta = "";
+  w.confirm = (m) => { pergunta = m; return true; };
+  [...d.querySelectorAll("#listaClientes .cliente")].find((x) => x.querySelector("input").value === "Loja Renomeada").querySelector("[data-del-cli]").click();
+  await espera(150);
+  w.confirm = conf;
+  ok(pergunta.includes("continua no MFL") && ![...d.querySelectorAll("#listaClientes input")].some((x) => x.value === "Loja Renomeada"), "excluir avisa e tira o cliente da lista");
+  d.querySelector('#abas [data-tab="inicio"]').click();
+  const itemSem = [...d.querySelectorAll("#lista .item")].find((x) => x.querySelector(".t div").textContent === "Post da Loja Nova");
+  ok(itemSem?.querySelector(".pj")?.textContent === "MFL", "a tarefa fica no MFL, sem cliente");
 } catch (e) { ok(false, "erro: " + e.message); }
 
 // tabela de anotações inexistente
@@ -228,6 +313,13 @@ ok(!gd.getElementById("avisoNotas").hidden, "sem tabela: aviso aparece");
 ok(gd.getElementById("tipoRapido").hidden, "sem tabela: chave some e o campo só cria tarefa");
 ok(gd.getElementById("novaNota")?.hidden === true, "sem tabela: campo da aba Anotações some");
 ok(gd.querySelectorAll("#lista .item").length > 0, "sem tabela: tarefas continuam");
+
+// tabela de clientes inexistente
+await abrir(g, "../index.html?demo&semclientes#clientes");
+const gc = g.contentWindow.document;
+ok(!gc.getElementById("avisoClientes").hidden && gc.getElementById("novoCliente").hidden, "sem tabela de clientes: aviso aparece e o campo some");
+gc.querySelector('#rapidaProj [data-pj-rapida="MFL"]')?.click();
+ok(gc.getElementById("rapidaCli").hidden, "sem tabela de clientes: sem escolha de cliente");
 
 // tema salvo vale ao abrir de novo
 g.contentWindow.localStorage.setItem("agenda.tema", "claro");

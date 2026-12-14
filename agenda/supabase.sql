@@ -60,3 +60,33 @@ create policy "editar as próprias anotações" on public.anotacoes for update u
 create policy "apagar as próprias anotações" on public.anotacoes for delete using ((select auth.uid()) = user_id);
 
 create index if not exists anotacoes_user_idx on public.anotacoes (user_id);
+
+-- =====================================================================
+-- Clientes do MFL (adicionado em dez/2026). Pode rodar de novo sem problema.
+-- A tarefa guarda o nome do cliente; no calendário ela continua como MFL.
+-- =====================================================================
+
+alter table public.tarefas add column if not exists cliente text;
+
+create table if not exists public.clientes (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users on delete cascade,
+  nome        text not null,
+  created_at  timestamptz not null default now()
+);
+
+grant select, insert, update, delete on public.clientes to authenticated;
+
+alter table public.clientes enable row level security;
+
+drop policy if exists "ler os próprios clientes"    on public.clientes;
+drop policy if exists "criar os próprios clientes"  on public.clientes;
+drop policy if exists "editar os próprios clientes" on public.clientes;
+drop policy if exists "apagar os próprios clientes" on public.clientes;
+
+create policy "ler os próprios clientes"    on public.clientes for select using ((select auth.uid()) = user_id);
+create policy "criar os próprios clientes"  on public.clientes for insert with check ((select auth.uid()) = user_id);
+create policy "editar os próprios clientes" on public.clientes for update using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "apagar os próprios clientes" on public.clientes for delete using ((select auth.uid()) = user_id);
+
+create index if not exists clientes_user_idx on public.clientes (user_id);
