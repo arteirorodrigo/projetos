@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builds SMITE 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a href="#/" class="marca">Builds <span>SMITE 2</span></a>
+  <nav class="nav"><a href="#/">Deuses</a><a href="#/jogadores">Jogadores</a></nav>
+  <input id="busca" type="search" placeholder="Buscar deus… (digite em qualquer lugar)" autocomplete="off">
+  <div class="topo-acoes">
+    <button id="btn-atualizar" title="Baixa de novo itens e deuses da wiki">Atualizar dados</button>
+    <button id="btn-exportar" title="Salvar backup dos favoritos e do que já estava guardado">Backup</button>
+    <label class="botao" title="Restaurar backup">Restaurar<input id="inp-importar" type="file" accept=".json" hidden></label>
+  </div>
+</header>
+<div id="status" class="status"></div>
+<main id="app"></main>
+<script src="app.js"></script>
+</body>
+</html>
