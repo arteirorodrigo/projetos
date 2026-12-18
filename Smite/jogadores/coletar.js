@@ -1,4 +1,4 @@
-// Roteiro de coleta dos jogadores no tracker.gg, usado pelo Claude quando o Arteiro pede "atualiza os jogadores".
+// Roteiro de coleta dos jogadores no tracker.gg. Quem roda é jogadores/atualizar.py ("Atualizar jogadores.bat" ou /atualizarsmite).
 // Não roda sozinho: é executado dentro de uma página aberta do tracker.gg (Playwright), que já tem a sessão do site.
 // Abra um endereço da própria API (ex.: https://api.tracker.gg/api/v2/smite2/standard/profile/steam/<id>) e espere o Cloudflare liberar:
 // a página normal do tracker.gg tem anúncio que redireciona e derruba a aba no meio da coleta. Inicie sem esperar o fim e confira em chamadas curtas.
