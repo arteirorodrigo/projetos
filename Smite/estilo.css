@@ -207,11 +207,22 @@ details.mais-usados .inventario { margin-top: 12px; }
 .tabela td.suave { color: var(--suave); }
 .tabela tr:hover td { background: var(--painel); }
 
+/* nota do SmiteSource */
+.conceito { display: inline-block; min-width: 2.1em; padding: 0 5px; border: 1px solid var(--linha); font-family: var(--titulo); font-weight: 900; text-align: center; color: var(--suave); }
+.conceito.bom { color: var(--vitoria); border-color: rgba(111, 207, 142, .45); }
+.conceito.ruim { color: var(--derrota); border-color: rgba(239, 123, 107, .45); }
+.numeros b .conceito { font-size: 22px; vertical-align: 3px; }
+.areas { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+.areas > div { display: flex; align-items: center; gap: 10px; background: var(--painel); border: 1px solid var(--linha); padding: 8px 14px; }
+.areas span:first-child { color: var(--suave); font-size: 13px; }
+.rolar { overflow-x: auto; }
+.tabela.notas td, .tabela.notas th { white-space: nowrap; }
 @media (max-width: 1000px) { .top-builds, .duas { grid-template-columns: 1fr; } }
 @media (max-width: 700px) {
   .topo { flex-wrap: wrap; margin: 0; top: 0; border-radius: 0; padding: 10px 16px; gap: 10px; }
   #busca { order: 3; flex-basis: 100%; max-width: none; }
   .tabela td:nth-child(5), .tabela th:nth-child(5) { display: none; }
+  .tabela.notas td:nth-child(5), .tabela.notas th:nth-child(5) { display: table-cell; }
   main, .status { padding-left: 16px; padding-right: 16px; }
   .cabeca { grid-template-columns: auto 1fr; gap: 14px; }
   .cabeca .acoes { grid-column: 1 / -1; }

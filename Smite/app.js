@@ -398,8 +398,8 @@ async function painelRecentes(d) {
   corpo.innerHTML = html;
 }
 
-// ---------- jogadores (tracker.gg) ----------
-// Os dados ficam em jogadores/dados.js, buscados à mão no tracker.gg quando o Arteiro pede "atualiza os jogadores".
+// ---------- jogadores (SmiteSource) ----------
+// Os dados ficam em jogadores/dados.js, buscados no SmiteSource por jogadores/atualizar.py quando o Arteiro pede "atualiza os jogadores".
 // Tudo aqui é calculado a partir das partidas ranqueadas de Conquest do período buscado.
 let carregandoJogadores = null;
 function carregarJogadores() {
@@ -458,9 +458,10 @@ async function telaJogadores() {
       <div class="jc-nome">${esc(j.nome)}</div>
       <div class="jc-rank">${r.rank ? `${esc(r.rank)} <b>${r.sr}</b> SR` : "Sem rank registrado"}</div>
       <dl><div><dt>Partidas</dt><dd>${r.geral.n}</dd></div><div><dt>Vitórias</dt><dd>${pctTxt(r.geral.v, r.geral.n)}</dd></div><div><dt>KDA</dt><dd>${r.geral.kda}</dd></div></dl>
+      ${j.smitesource?.geral ? `<div class="jc-rota">Nota SmiteSource ${conceito(j.smitesource.geral.conceito)} ${j.smitesource.geral.nota}, ${topoTxt(j.smitesource.geral.topo)}</div>` : ""}
       <div class="jc-rota">Mais joga de ${esc(r.rotas[0]?.nome || "–")}${r.deuses[0] ? `, com ${esc(r.deuses[0].nome)}` : ""}</div>
       <div class="jc-ultima">Última partida em ${r.ultima ? dataCurta(r.ultima) : "–"}</div></a>`).join("")}</div>
-    <p class="dica">Dados do <a href="https://tracker.gg/smite2" target="_blank" rel="noopener">tracker.gg</a>. Não atualizam sozinhos: peça "atualiza os jogadores".</p>`;
+    <p class="dica">Dados do <a href="https://smitesource.com" target="_blank" rel="noopener">SmiteSource</a>. Não atualizam sozinhos: peça "atualiza os jogadores".</p>`;
 }
 
 // Análise: o que separa vitória de derrota para o jogador. Tudo vem das partidas do período buscado.
@@ -538,6 +539,65 @@ function analiseJogador(r) {
   </section>`;
 }
 
+// Nota do SmiteSource: vem pronta do site (jogadores/dados.js, campo smitesource). Notas de 0 a 1000 e conceitos de S a D.
+// "topo" é a fração de jogadores à frente (0,12 = top 12%). A base é a do SmiteSource, não o período desta página.
+const AREAS = { impact: "Impacto", combat: "Combate", economy: "Economia", objectives: "Objetivos", utility: "Utilidade" };
+const METRICAS = { kda: ["KDA", 2], winRate: ["Vitórias (%)", 1], kills: ["Abates por partida", 1], deaths: ["Mortes por partida", 1], assists: ["Assistências por partida", 1],
+  damage: ["Dano por partida", 0], gold: ["Ouro por partida", 0], xp: ["XP por partida", 0], mitigated: ["Dano mitigado por partida", 0], taken: ["Dano recebido por partida", 0],
+  healing: ["Cura em aliados por partida", 0], structures: ["Dano em estruturas por partida", 0], wards: ["Wards por partida", 1], games: ["Partidas", 0], wins: ["Vitórias", 0], totalKills: ["Abates no split", 0], totalAssists: ["Assistências no split", 0] };
+const conceito = c => c ? `<span class="conceito ${/^[SA]/.test(c) ? "bom" : /^[CD]/.test(c) ? "ruim" : ""}">${esc(c)}</span>` : "–";
+const topoTxt = t => t == null ? "–" : `top ${Math.max(1, Math.round(100 * t))}%`;
+const milhar = n => n == null ? "–" : Number(n).toLocaleString("pt-BR");
+function notaSmiteSource(j) {
+  const ss = j.smitesource;
+  if (!ss) return "";
+  const g = ss.geral, l = ss.lobby, rk = ss.ranking;
+  const ordemAreas = Object.keys(AREAS);
+  const celAreas = areas => ordemAreas.map(k => `<td>${conceito(areas?.find(a => a.chave === k)?.conceito)}</td>`).join("");
+  const rotas = [...(ss.rotas || [])].sort((a, b) => b.partidas - a.partidas);
+  const deuses = [...(ss.deuses || [])].sort((a, b) => b.partidas - a.partidas || b.nota - a.nota).slice(0, 12);
+  const pos = (n, total) => n == null ? "–" : `#${milhar(n)} <span class="suave">${topoTxt(n / total)}</span>`;
+  const classePos = (n, total) => n / total <= .25 ? "V" : n / total >= .75 ? "D" : "";
+  const fortes = rk ? [...rk.stats].filter(x => METRICAS[x.metrica] && !["games", "wins", "totalKills", "totalAssists"].includes(x.metrica)).sort((a, b) => a.geral - b.geral) : [];
+  const pontos = [];
+  if (rotas.length >= 2) {
+    const boas = [...rotas].filter(r => r.partidas >= 10).sort((a, b) => b.nota - a.nota);
+    if (boas.length >= 2) pontos.push(`Melhor nota por rota: <b>${esc(boas[0].rota)}</b> (${boas[0].conceito}, ${boas[0].nota}). Pior: <b>${esc(boas.at(-1).rota)}</b> (${boas.at(-1).conceito}, ${boas.at(-1).nota}).`);
+  }
+  if (g?.areas?.length) {
+    const ar = [...g.areas].sort((a, b) => b.pct - a.pct);
+    pontos.push(`Ponto mais forte: <b>${AREAS[ar[0].chave] || ar[0].chave}</b> (${ar[0].conceito}). Mais fraco: <b>${AREAS[ar.at(-1).chave] || ar.at(-1).chave}</b> (${ar.at(-1).conceito}).`);
+  }
+  if (fortes.length >= 2) pontos.push(`No ranking do split, a melhor posição é em <b>${METRICAS[fortes[0].metrica][0]}</b> (${topoTxt(fortes[0].geral / rk.jogadores)}) e a pior em <b>${METRICAS[fortes.at(-1).metrica][0]}</b> (${topoTxt(fortes.at(-1).geral / rk.jogadores)}).`);
+  return `<section class="bloco analise smitesource"><h2>Nota do SmiteSource</h2>
+    <div class="numeros">
+      ${g ? `<div><b>${conceito(g.conceito)} ${g.nota}</b><span>nota geral, ${topoTxt(g.topo)} dos jogadores</span></div>` : ""}
+      ${l ? `<div><b>${conceito(l.conceito)} ${l.nota}</b><span>nota no lobby, ${topoTxt(l.topo)}<br>contra quem jogou nas mesmas partidas</span></div>` : ""}
+      ${l?.srMedio ? `<div><b>${milhar(l.srMedio)}</b><span>SR médio das partidas</span></div>` : ""}
+      ${ss.partidas ? `<div><b>${ss.partidas}</b><span>partidas na nota (${pctTxt(Math.round(ss.vitorias * ss.partidas), ss.partidas)} de vitórias)</span></div>` : ""}
+    </div>
+    ${pontos.length ? `<ul class="pontos">${pontos.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
+    ${g?.areas?.length ? `<div class="areas">${ordemAreas.map(k => { const a = g.areas.find(x => x.chave === k); return a ? `<div><span>${AREAS[k]}</span>${conceito(a.conceito)}</div>` : ""; }).join("")}</div>` : ""}
+    ${rotas.length ? `<h3>Por rota</h3><div class="rolar"><table class="tabela notas">
+      <tr><th>Rota</th><th>Partidas</th><th>Vitórias</th><th>Nota</th><th>Posição</th>${ordemAreas.map(k => `<th>${AREAS[k]}</th>`).join("")}<th>No lobby</th></tr>
+      ${rotas.map(r => `<tr><td>${esc(r.rota)}${r.partidas < 10 ? ' <span class="suave">(poucas)</span>' : ""}</td><td>${r.partidas}</td><td class="${r.vitorias >= .5 ? "V" : "D"}">${Math.round(100 * r.vitorias)}%</td>
+        <td>${conceito(r.conceito)} ${r.nota}</td><td class="suave">${topoTxt(r.topo)}</td>${celAreas(r.areas)}<td>${r.lobby ? `${conceito(r.lobby.conceito)} <span class="suave">${r.lobby.nota}</span>` : "–"}</td></tr>`).join("")}
+    </table></div>` : ""}
+    <div class="duas">
+      ${deuses.length ? `<section><h3>Nota por deus</h3><table class="tabela">
+        <tr><th>Deus</th><th>Partidas</th><th>Vitórias</th><th>Nota</th><th>Posição</th></tr>
+        ${deuses.map(d => `<tr><td>${esc(d.deus)}${d.aspecto ? ` <span class="suave">(aspecto)</span>` : ""}</td><td>${d.partidas}</td><td class="${d.vitorias >= .5 ? "V" : "D"}">${Math.round(100 * d.vitorias)}%</td><td>${conceito(d.conceito)} ${d.nota}</td><td class="suave">${topoTxt(d.topo)}</td></tr>`).join("")}
+      </table></section>` : ""}
+      ${rk ? `<section><h3>Ranking das estatísticas</h3><table class="tabela">
+        <tr><th>Estatística</th><th>Valor</th><th>Entre ${milhar(rk.jogadores)}</th><th>No ${esc(rk.tier || "tier")}</th></tr>
+        ${rk.stats.filter(x => METRICAS[x.metrica]).map(x => { const [nome, casas] = METRICAS[x.metrica]; return `<tr><td>${nome}</td><td>${Number(x.valor).toLocaleString("pt-BR", { maximumFractionDigits: casas, minimumFractionDigits: casas })}</td>
+          <td class="${classePos(x.geral, rk.jogadores)}">${pos(x.geral, rk.jogadores)}</td><td class="${classePos(x.noTier, rk.noTier)}">${pos(x.noTier, rk.noTier)}</td></tr>`; }).join("")}
+      </table></section>` : ""}
+    </div>
+    <p class="dica">Calculado pelo <a href="${esc(j.link)}" target="_blank" rel="noopener">SmiteSource</a>, com a base deles: a nota usa as últimas ${ss.partidas || 100} partidas ranqueadas; o ranking usa o split inteiro${rk ? ` (${rk.partidas} partidas, até ${dataCurta(rk.ate + "T12:00:00")}), contra ${milhar(rk.jogadores)} jogadores ativos e ${milhar(rk.noTier)} do ${esc(rk.tier || "mesmo tier")}` : ""}. Por isso os números podem diferir dos de cima. A nota no lobby compara com os outros 9 jogadores de cada partida. O KDA do SmiteSource conta metade das assistências.</p>
+  </section>`;
+}
+
 async function telaJogador(id) {
   $("#app").innerHTML = `<div class="carregando">Abrindo o jogador…</div>`;
   let dados;
@@ -567,7 +627,7 @@ async function telaJogador(id) {
       ${j.avatar ? `<img class="retrato" src="${esc(j.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : "<div></div>"}
       <div><h1>${esc(j.nome)}</h1><div class="sub">${r.rank ? `${esc(r.rank)}, ${r.sr} SR` : "Sem rank registrado"}</div>
         <div class="etiquetas"><span>${variacao == null ? "" : `${variacao >= 0 ? "Subiu" : "Caiu"} ${Math.abs(variacao)} SR desde ${dataCurta(dados.desde + "T12:00:00")}`}</span>
-          <a href="${esc(j.link)}" target="_blank" rel="noopener">Abrir no tracker.gg</a></div></div>
+          <a href="${esc(j.link)}" target="_blank" rel="noopener">Abrir no SmiteSource</a></div></div>
       <div class="acoes"><a class="botao" href="#/jogadores">Todos os jogadores</a></div>
     </div>
     <div class="numeros">
@@ -578,6 +638,7 @@ async function telaJogador(id) {
       <div><b>${r.ouroMin != null ? Math.round(r.ouroMin) : "–"}</b><span>ouro por minuto</span></div>
     </div>
     ${analiseJogador(r)}
+    ${notaSmiteSource(j)}
     <div class="duas">
       <section class="bloco"><h2>Por rota</h2><table class="tabela">${cabTabela("Rota")}${r.rotas.map(linhaTabela).join("")}</table></section>
       <section class="bloco"><h2>Joga junto com</h2>${r.juntos.length ? `<table class="tabela"><tr><th>Jogador</th><th>Partidas</th><th>Vitórias</th></tr>${r.juntos.map(x => `<tr><td>${esc(x.nome)}</td><td>${x.n}</td><td class="${x.v / x.n >= .5 ? "V" : "D"}">${pctTxt(x.v, x.n)}</td></tr>`).join("")}</table>` : `<div class="vazio">Não jogou no mesmo time que ninguém da lista.</div>`}</section>
